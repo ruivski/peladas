@@ -25,6 +25,15 @@ Formato: o que se escolheu, alternativas, motivo.
 
 Limites: jogadores sem dias maus, e os resultados foram gerados com a mesma fórmula que o modelo usa, o que o favorece. Falta comparar com dados reais.
 
+## 27 de dezembro de 2026, fase 1
+
+- **TypeScript para a lógica.** Alternativas: JavaScript puro (zero dependências, sem verificação de tipos) ou Java (obrigava a ter servidor ou a repetir a lógica no browser). O jogo tem de correr no telemóvel, sem rede.
+- **Testes do próprio Node** em vez de Vitest. O Node 24 já corre testes em TypeScript, por isso o Vitest era uma peça a mais. Dependências, só de desenvolvimento: `typescript` e `@types/node`.
+- **Estado + ação → novo estado**, com funções puras. Alternativa: guardar todos os eventos e recalcular, melhor para ver o jogo em vários telemóveis, mas mais complexo e ainda sem necessidade.
+- **Corrigir na lógica nova os erros da referência**, em vez de os copiar. Estão listados em `A-SEGUIR.md`.
+- **Escrever em `REGRAS.md` o que só estava no código**: fim antecipado, 2 equipas com limite, trocas, jogadores de nível 8,5 ou mais e o significado de `jogos` na fórmula.
+- **`SOBRE-MIM.md` fora do git**, por ser pessoal. O repositório há de ser público.
+
 ## Por decidir
 
 - Onde guardar os dados: serviço pronto (tipo Supabase, mais rápido) ou API própria em Java com PostgreSQL (mais trabalho, mostra mais num CV).

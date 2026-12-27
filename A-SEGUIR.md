@@ -1,12 +1,30 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** abrir `referencia/index.html` no browser, fazer uma pelada a fingir e criar o repositório com a fase 1 começada.
+**Próximo passo (cerca de 30 minutos):** passo 2 da fase 1, só a primeira parte: marcar golos e acabar o jogo aos 2 golos ou aos 5 minutos, com testes.
+
+Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos).
+
+## Fase 1, passo a passo
+
+- [x] 1. Repositório e "quem sai".
+- [ ] 2. O jogo: golos, tempo, golo de ouro, fila, pausa e anular.
+- [ ] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
+- [ ] 4. Níveis: fórmula, pesos e recálculo do histórico.
+- [ ] 5. Lista do WhatsApp e equipas equilibradas.
+- [ ] 6. GitHub Actions a correr os testes a cada push.
+
+## Erros da referência a corrigir na lógica nova
+
+- Trocar jogadores depois de o jogo acabar, mas antes de "Próximo jogo", altera quem o jogou (passo 2).
+- Anular um golo depois de uma pausa conta a pausa como tempo jogado (passo 2).
+- "Foi engano" com o tempo já esgotado anula o fim do jogo em vez do golo (passo 2).
+- Em listas sem "1.", nomes como "Rui Campos" e "Domingos" desaparecem, e "1 Tiago" fica com o número no nome (passo 5).
 
 ## Fases
 
 Cada uma acaba com algo a funcionar.
 
-1. **Lógica separada e testada.** Proposta: TypeScript, Vite e Vitest. Passar `parse`, `balance`, `rate`, `rank`, `stats` e as regras de `finish`/`next` para funções puras. Cada linha de `REGRAS.md` tem um teste.
+1. **Lógica separada e testada.** TypeScript e testes do Node. Passar `parse`, `balance`, `rate`, `rank`, `stats` e as regras de `finish`/`next` para funções puras. Cada linha de `REGRAS.md` tem um teste.
 2. **App igual à atual**, em cima dessa lógica, a guardar no telemóvel. Instalável e a funcionar sem rede. Online num endereço meu.
 3. **Dados a sério.** Base de dados própria, com login. Os amigos veem a tabela sem ver os níveis.
 4. **Simulação no repositório**, reproduzível com um comando e com gráfico no README.

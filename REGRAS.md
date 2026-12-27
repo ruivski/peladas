@@ -7,7 +7,11 @@
 | 10 a 12 | 2 equipas, jogo corrido | Com 11 ou 12, quem está a mais fica de fora a rodar |
 | 15 | 3 equipas de 5, a rodar | Cerca de hora e meia, muitos jogos curtos |
 
-A app escolhe sozinha, mas dá sempre para trocar o número de equipas e, com duas, pôr limite. Na versão atual, mais de 12 jogadores dá 3 equipas.
+A app escolhe sozinha, mas dá sempre para trocar o número de equipas e, com duas, pôr limite. Mais de 12 jogadores dá 3 equipas.
+
+Limite conhecido: com 13 ou 14 há equipas de 4 contra 5, e a média não compensa um jogador a menos.
+
+Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." para os distinguir.
 
 ## A rodar (3 equipas)
 
@@ -16,10 +20,23 @@ A app escolhe sozinha, mas dá sempre para trocar o número de equipas e, com du
 - Empate aos 5 minutos: sai a equipa que está há mais tempo em campo.
 - Empate no primeiro jogo do dia: golo de ouro só para ver quem fica. Conta como empate na tabela.
 - Quem sai vai para o fim da fila.
+- "Acabar jogo agora" aplica as mesmas regras, mesmo antes dos 5 minutos.
+- Ao terminar a pelada, um jogo a meio não conta.
 
 ## Corrido (2 equipas)
 
-- Um só jogo por pelada, sem limite de golos nem de tempo. Termina quando se carrega em "Terminar pelada".
+- Um só jogo por pelada, sem limite de golos nem de tempo. Termina quando se carrega em "Terminar pelada", e conta com o resultado desse momento.
+
+## Com limite (2 equipas)
+
+- Acaba aos mesmos golos ou minutos que a rodar, mas ninguém sai: jogam sempre as mesmas duas.
+- Empate fica empate, sem golo de ouro.
+- Ao terminar a pelada, um jogo a meio não conta.
+
+## Trocar jogadores
+
+- Uma troca a meio do jogo faz o jogo inteiro contar para a equipa em que o jogador acabou. É um limite conhecido.
+- Uma troca depois de o jogo acabar só conta a partir do seguinte.
 
 ## Quem ganha a pelada
 
@@ -29,15 +46,16 @@ A app escolhe sozinha, mas dá sempre para trocar o número de equipas e, com du
 
 ## Golos
 
-- O golo de ouro conta para o marcador, mas não para o resultado.
+- O golo de ouro conta para quem o marcou (lista de marcadores), mas não para o resultado do jogo.
 - Autogolo conta para a equipa e para ninguém na lista de marcadores.
 
 ## Níveis
 
 - De 1 a 10, de meio em meio. O nível dado à mão é só o ponto de partida; sem nada, 5.
-- As equipas equilibram-se pela média.
+- As equipas equilibram-se pela média. A seguir, evita-se juntar na mesma equipa os jogadores de nível 8,5 ou mais: um a mais pesa tanto como 0,1 de diferença na média.
 - Ajustam-se pelos resultados, tipo Elo (`rate` e `peso` em `referencia/index.html`):
   - `esperado = 1 / (1 + 10^((média adversária - média própria) / 4,5))`
   - `ajuste = peso × max(0,135; 0,55 / (1 + jogos/15)) × (resultado - esperado)`
+  - `jogos` é a soma dos pesos dos jogos anteriores do jogador, não a contagem: um corrido soma 3 a 5.
   - peso: 1 num jogo com limite; 3 a 5 num corrido, conforme a diferença de golos.
 - São sempre recalculados a partir do histórico todo, nunca guardados.
