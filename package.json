@@ -1,0 +1,18 @@
+{
+  "name": "pelada",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Organiza peladas de futsal entre amigos",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "tipos": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}
