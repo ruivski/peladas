@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<title>Pelada</title>
+<meta name="claude:search" content="App de telemóvel para organizar peladas de futsal. Cola-se a lista de nomes do WhatsApp, a app faz equipas equilibradas, conta o tempo, regista golos e marcadores e diz que equipa sai e entra (bota-fora com três equipas). Tem marcador gigante nas cores dos coletes níveis que se ajustam sozinhos pelos resultados e mostra que equipa ganhou a pelada e quem já ganhou mais peladas, com jogos, vitórias e golos por jogador.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f5f5f2);--soft:light-dark(#efefec,#242424);--mute:light-dark(#5c5c58,#b0b0aa);--line:light-dark(#d9d9d4,#3a3a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:38px}h2{font-size:24px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:8px 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2d6bff;outline-offset:2px}
+.go{background:var(--ink);color:var(--bg);width:100%;min-height:54px;font-size:18px}
+.go:disabled{opacity:.4}
+input,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;font-size:16px}
+main{flex:1;overflow-y:auto;overflow-x:hidden}
+.page{max-width:640px;margin:auto;padding:22px 16px 32px;display:grid;gap:16px}
+.mute{color:var(--mute)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border-radius:0;background:none;min-height:56px;color:var(--mute);border-top:3px solid transparent}
+nav [aria-current=page]{color:var(--ink);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:4px 0}
+.pl .nm{flex:1;font-weight:500;overflow-wrap:anywhere}.pl small{display:block;font-weight:400}.pl b{width:34px;text-align:center;font-size:18px}
+.pl select{background:var(--soft);border:0;border-radius:8px;min-height:44px;width:76px;padding:0 10px;font-size:18px;font-weight:600}.pl button{width:44px;padding:0;font-size:20px}.pl .x{background:none;color:var(--mute)}
+.team{border-radius:12px;padding:14px;display:grid;gap:10px}
+.team input{background:none;border:0;border-bottom:2px solid currentColor;border-radius:0;padding:2px 0;font:700 26px "Barlow Condensed",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#ffffffd9;color:#141414}.chips .sel{background:#141414;color:#fff}
+.play{height:100%;display:flex;flex-direction:column}
+.clock{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
+.clock .num{font-size:60px;font-variant-numeric:tabular-nums;flex:1;text-align:center}
+.clock button{min-width:88px}
+.court{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:250px}
+.half{border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 8px;font-weight:600}
+.half .n{font:700 28px/1 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.half .s{font:700 clamp(130px,42vw,230px)/.8 "Barlow Condensed",sans-serif}
+.foot{padding:12px 16px;display:grid;gap:10px}
+.end{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px 20px}
+.end h1{font-size:52px}.end p{font-size:20px}
+.end .go{background:#141414;color:#fff}.end button:not(.go){background:#ffffffb3;color:#141414}
+.veil{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--bg);width:100%;max-width:640px;margin:auto auto 0;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:85%;overflow:auto}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button{min-height:56px;font-size:18px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 4px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:14px;font-weight:500}
+th:first-child,td:first-child{text-align:left;font-weight:500;overflow-wrap:anywhere}td.g{font-weight:600;font-size:18px}
+.res{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:9px 0}.res i{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid #0003}
+.res span{flex:1}.res span:last-of-type{text-align:right}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;flex:none;border:1px solid #0003}
+.th{background:none;padding:0;min-width:40px;text-align:right;font-weight:500;text-decoration:underline;text-underline-offset:4px}[aria-sort=descending] .th{color:var(--ink);font-weight:600}
+.ped{width:100%;display:flex;align-items:center;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0;font-weight:400}.ped b{font-weight:600}.ped small{display:block;font-size:14px}
+#toast{position:fixed;left:16px;right:16px;bottom:80px;text-align:center;pointer-events:none;z-index:9}
+#toast span{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:inline-block}
+</style></head><body>
+<main id="main"></main>
+<nav aria-label="Secções"><button data-a="tab" data-v="equipas">Equipas</button><button data-a="tab" data-v="jogo">Jogo</button><button data-a="tab" data-v="tabela">Tabela</button></nav>
+<div id="over"></div><div id="toast" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='pelada-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x'+[...s].map(c=>c.codePointAt(0).toString(36)).join('');
+const COL=[['Laranja','#ff7a2f','#141414'],['Azul','#2459e0','#ffffff'],['Amarelo','#ffd91a','#141414'],['Rosa','#ff9ccf','#141414']];
+const fresh=()=>({step:'lista',names:[],draft:'',teams:[],nt:0,cap:false,sid:null,date:null,games:[],cur:null,queue:[],since:{},undo:[]});
+let D={players:{},sessions:{},dirty:{},live:fresh(),auto:true,goals:2,mins:5};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.live)D={...D,...o}}catch(e){}
+let L=D.live,tab=L.cur?'jogo':'equipas',sheet=false,sel=null,arm=null,scope='sempre',sort='pw',db=null,warned=false,ac=null,lock=null;
+const keep=()=>{D.live=L;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+
+/* ---------- dados ---------- */
+let busy=false;
+const flush=async()=>{if(!db||busy)return;busy=true;
+  for(const k of Object.keys(D.dirty)){const v=D.dirty[k];try{v===null?await db.doc(k).delete():await db.doc(k).set(JSON.parse(JSON.stringify(v)));if(D.dirty[k]===v)delete D.dirty[k]}catch(e){break}}
+  busy=false;keep()};
+const put=(k,v)=>{D.dirty[k]=v;keep();flush()};
+/* nível de partida: 1 a 10, de meio em meio (lv). 'level' é a escala antiga, de 1 a 5. */
+const base=k=>{const p=D.players[k];return p?.lv??(p?.level?Math.round((1+(p.level-1)*2.25)*2)/2:5)};
+/* Força = média dos níveis: jogam sempre os mesmos em campo e quem está a mais roda. */
+const force=(t,f)=>t.reduce((s,p)=>s+f(p),0)/(t.length||1);
+/* Níveis automáticos (tipo Elo): repete todos os jogos por ordem. Ganhar a uma equipa mais forte sobe mais; quem tem poucos jogos mexe mais depressa. */
+/* um jogo corrido (cerca de uma hora) vale 3 a 5 jogos curtos, conforme a diferença de golos */
+const peso=g=>g.cor?3+Math.min(5,Math.max(0,Math.abs(g.ga-g.gb)-1))*.4:1;
+const rate=(sessions,base)=>{const R={},J={},get=k=>R[k]??=base(k);
+  for(const id of Object.keys(sessions).sort())for(const g of sessions[id].games){
+    const a=g.pa.map(slug),b=g.pb.map(slug),exp=1/(1+10**((force(b,get)-force(a,get))/4.5)),x=g.ga>g.gb?1:g.ga<g.gb?0:.5,w=peso(g);
+    for(const[t,e]of[[a,x-exp],[b,exp-x]])for(const k of t){const j=J[k]||0;R[k]=Math.min(10,Math.max(1,get(k)+w*Math.max(.135,.55/(1+j/15))*e));J[k]=j+w}}
+  return R};
+let RT={};const rerate=()=>{RT=D.auto?rate(D.sessions,base):{}};
+const lvl=n=>RT[slug(n)]??base(slug(n));
+const lt=x=>x.toFixed(1).replace('.',',');
+const shift=n=>{const d=lvl(n)-base(slug(n));return Math.abs(d)<.05?'':`<small class="mute">agora ${lt(lvl(n))} pelos resultados</small>`};
+const setLvl=(n,l)=>{const k=slug(n);D.players[k]={name:n,lv:l};put('jogadores/'+k,D.players[k])};
+
+/* ---------- lista do WhatsApp ---------- */
+const parse=t=>{
+  let ls=t.split(/\r?\n/).map(l=>l.replace(/[\u200e\u200f\u2060\ufeff]/g,'').replace(/^\s*\[\d[^\]]*\]\s*[^:]{1,40}:\s*/,'').trim()).filter(Boolean);
+  const num=/^\W*\d{1,2}\s*(?:[.)\-–:ºª]|\ufe0f?\u20e3)+\s*/, isN=l=>num.test(l)&&!/^\W*\d{1,2}[:.\-]\d{2}/.test(l);
+  if(ls.filter(isN).length>=2)ls=ls.filter(isN);
+  else ls=ls.filter((l,i)=>!(/pelada|futsal|jogo|amanh|hoje|campo|segunda|terça|quarta|quinta|sexta|sábado|sabado|domingo|\d{1,2}\s*[h:]\d{0,2}|\?$/i.test(l)||(i===0&&ls.length>3&&l.split(/\s+/).length>3)));
+  return ls.map(l=>l.replace(num,'').replace(/^[\s\-–•*·.]+/,'').replace(/[\p{Extended_Pictographic}\ufe0f\u200d\u20e3*_~]/gu,'').trim()).filter(l=>l&&/\p{L}/u.test(l)).map(l=>l.slice(0,28));
+};
+const addNames=a=>{const dup=[];for(const n of a)L.names.some(m=>slug(m)===slug(n))?dup.push(n):L.names.push(n);
+  if(dup.length)toast('Já estava na lista: '+dup.join(', '))};
+
+/* ---------- equipas ---------- */
+const autoT=()=>L.names.length>12?3:2, nTeams=()=>L.nt&&L.names.length>=L.nt*2?L.nt:autoT();
+const balance=(names,k)=>{let best=null,bs=1e9;const n=names.length;
+  for(let r=0;r<4000;r++){const a=[...names];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
+    const t=Array.from({length:k},()=>[]);a.forEach((p,i)=>t[i%k].push(p));
+    const m=t.map(x=>force(x,lvl)),top=t.map(x=>x.filter(p=>lvl(p)>=8.5).length);
+    const s=(Math.max(...m)-Math.min(...m))*10+(Math.max(...top)-Math.min(...top));
+    if(s<bs-1e-9){bs=s;best=t}}
+  return best};
+const makeTeams=()=>{const t=balance(L.names,nTeams());L.teams=t.map((p,i)=>({n:L.teams[i]?.n||COL[i][0],c:i,p}));L.step='equipas'};
+
+/* ---------- jogo ---------- */
+const rot=()=>L.teams.length>2, cap=()=>rot()||!!L.cap;
+const newCur=(a,b)=>({a,b,ga:0,gb:0,goals:[],acc:0,at:null,phase:'pronto',manual:false,out:null,gold:null});
+const elapsed=c=>c.acc+(c.at?Date.now()-c.at:0);
+const lim=()=>D.mins*60000;
+const snap=()=>{L.undo.push(JSON.stringify({cur:L.cur,games:L.games,queue:L.queue,since:L.since}));if(L.undo.length>12)L.undo.shift()};
+const startDay=()=>{L.sid=Date.now().toString(36);const d=new Date();L.date=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+  L.games=[];L.undo=[];L.queue=L.teams.map((_,i)=>i).slice(2);L.since={0:0,1:0};L.cur=newCur(0,1);L.step='jogo'};
+const finish=()=>{const c=L.cur;c.acc=elapsed(c);c.at=null;
+  if(!rot()){c.phase='fim';save();return}
+  const d=c.ga-c.gb;
+  if(d)c.out=d>0?c.b:c.a;
+  else if(c.gold!==null)c.out=c.gold===c.a?c.b:c.a;
+  else if(L.since[c.a]===L.since[c.b]){c.phase='ouro';return}
+  else c.out=L.since[c.a]<L.since[c.b]?c.a:c.b;
+  c.phase='fim';save()};
+const goal=t=>{const c=L.cur;if(c.phase!=='joga'&&c.phase!=='ouro')return;snap();
+  const gold=c.phase==='ouro';c.goals.push({t,p:null,own:false,gold});
+  if(gold){c.gold=t;finish()}else{t===c.a?c.ga++:c.gb++;if(cap()&&Math.max(c.ga,c.gb)>=D.goals)finish()}
+  sheet=true};
+const next=()=>{snap();const c=L.cur;L.games.push(rec(c));
+  if(!rot()){L.cur=newCur(c.a,c.b);return}
+  const inn=L.queue.shift();L.queue.push(c.out);L.since[inn]=L.games.length;
+  L.cur=c.out===c.a?newCur(inn,c.b):newCur(c.a,inn)};
+const undo=()=>{const s=L.undo.pop();if(!s)return;const was=L.cur,o=JSON.parse(s);Object.assign(L,o);const c=L.cur;
+  if(c.phase==='joga'&&was.phase!=='joga'){c.acc=was.acc;c.at=null;if(cap()&&c.acc>=lim())c.manual=true}
+  save()};
+const rec=c=>({cor:!cap(),a:c.a,b:c.b,ga:c.ga,gb:c.gb,gold:c.gold,goals:c.goals,pa:[...L.teams[c.a].p],pb:[...L.teams[c.b].p]});
+const allGames=()=>[...L.games,...(L.cur?.phase==='fim'?[rec(L.cur)]:[])];
+const save=()=>{if(!L.sid)return;const g=allGames(),k='sessoes/'+L.sid;
+  if(!g.length){if(D.sessions[L.sid]){delete D.sessions[L.sid];put(k,null)}return}
+  D.sessions[L.sid]={date:L.date,teams:L.teams.map(t=>({n:t.n,c:t.c})),games:g};put(k,D.sessions[L.sid])};
+
+/* ---------- som e ecrã ---------- */
+const beep=(n,f=880)=>{try{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.type='square';o.frequency.value=f;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25)}}catch(e){}try{navigator.vibrate?.(n>1?[300,120,300,120,300]:150)}catch(e){}};
+const wake=async()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
+const fmt=ms=>{const s=Math.max(0,ms)/1000|0;return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+const clockText=()=>{const c=L.cur,e=elapsed(c);return cap()?(e>lim()?'+'+fmt(e-lim()):fmt(Math.ceil((lim()-e)/1000)*1000)):fmt(e)};
+const tick=()=>{const c=L.cur;if(!c||!c.at)return;const e=elapsed(c);
+  if(cap()&&!c.manual){if(e>=lim()){snap();c.acc=lim();c.at=null;finish();beep(3);tab='jogo';return render()}
+    if(lim()-e<=30000&&lim()>60000&&!warned){warned=true;beep(1,660)}}
+  const k=$('clock');if(k)k.textContent=clockText()};
+
+/* ---------- estatísticas ---------- */
+/* classificação de uma pelada: 3 pontos por vitória, 1 por empate; desempata a diferença de golos e depois os golos marcados */
+const rank=s=>{const r=s.teams.map((t,i)=>({i,n:t.n,c:t.c,j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0,who:{}}));
+  for(const g of s.games)for(const[t,x,y,p]of[[g.a,g.ga,g.gb,g.pa],[g.b,g.gb,g.ga,g.pb]]){const q=r[t];q.j++;q.gm+=x;q.gs+=y;x>y?(q.v++,q.pts+=3):x<y?q.d++:(q.e++,q.pts++);for(const n of p)q.who[n]=(q.who[n]||0)+1}
+  const cmp=(a,b)=>b.pts-a.pts||(b.gm-b.gs)-(a.gm-a.gs)||b.gm-a.gm;r.sort(cmp);
+  /* o plantel é quem fez pelo menos metade dos jogos da equipa, caso tenha havido trocas a meio */
+  for(const q of r)q.p=Object.keys(q.who).filter(n=>q.who[n]*2>=q.j);
+  return{r,win:r.length>1&&cmp(r[0],r[1])===0?null:r[0]}};
+const stats=(ss,key='g')=>{const m={},get=n=>m[slug(n)]??={n,j:0,v:0,e:0,d:0,g:0,pw:0,pp:0};
+  for(const s of ss){const seen=new Set;
+    for(const g of s.games){const d=g.ga-g.gb;
+      for(const[p,x]of[[g.pa,d],[g.pb,-d]])for(const n of p){const r=get(n);seen.add(r);r.j++;x>0?r.v++:x<0?r.d++:r.e++}
+      for(const q of g.goals)if(q.p&&!q.own)get(q.p).g++}
+    if(s!==today()){for(const x of seen)x.pp++;for(const n of rank(s).win?.p||[])get(n).pw++}}
+  return Object.values(m).sort((a,b)=>b[key]-a[key]||(key==='pw'?a.pp-b.pp:0)||b.v/(b.j||1)-a.v/(a.j||1)||b.g-a.g||a.n.localeCompare(b.n))};
+const today=()=>L.sid?D.sessions[L.sid]:null;
+
+/* ---------- vistas ---------- */
+const bg=i=>{const c=COL[L.teams[i].c];return`background:${c[1]};color:${c[2]}`};
+const T=i=>esc(L.teams[i].n);
+const vList=()=>{const n=L.names.length,k=nTeams(),sz=Array.from({length:k},(_,i)=>Math.floor((n+k-1-i)/k));
+  return`<div class="page"><h1>Quem joga?</h1>
+  <textarea id="draft" rows="${n?2:7}" aria-label="Lista do WhatsApp" placeholder="Cola aqui a mensagem do grupo:&#10;&#10;Pelada amanhã 21h&#10;1. Nome&#10;2. Nome">${esc(L.draft)}</textarea>
+  <div class="row"><button data-a="add">Juntar à lista</button>${n?'':'<button data-a="demo">Ver com um exemplo</button>'}</div>
+  ${n?`<div><h2>${n} jogador${n>1?'es':''}</h2><p class="mute">Dá um nível de partida, de 1 a 10. ${D.auto?'Os resultados vão ajustando a partir daí.':'Só muda quando mexeres.'} Não aparece no que copias para o grupo.</p></div>
+  <button data-a="auto" aria-pressed="${D.auto}">Ajustar pelos resultados: ${D.auto?'ligado':'desligado'}</button>
+  <ul class="pl">${L.names.map((p,i)=>`<li><span class="nm">${esc(p)}${shift(p)}</span><select id="lv${i}" data-i="${i}" aria-label="Nível de ${esc(p)}">${Array.from({length:19},(_,q)=>1+q/2).map(v=>`<option value="${v}"${v===base(slug(p))?' selected':''}>${String(v).replace('.',',')}</option>`).join('')}</select><button class="x" data-a="rm" data-i="${i}" aria-label="Tirar ${esc(p)}">×</button></li>`).join('')}</ul>
+  ${n>=6?`<div class="row">${[2,3].map(x=>`<button data-a="nt" data-v="${x}" aria-pressed="${x===k}" style="${x===k?'background:var(--ink);color:var(--bg)':''}">${x} equipas${x===autoT()?' (normal)':''}</button>`).join('')}</div>`:''}
+  <button class="go" data-a="mk" ${n<4?'disabled':''}>Fazer ${k} equipas: ${sz.join(' para ')}</button>`:''}</div>`};
+const vTeams=()=>{const on=!!L.sid,av=L.teams.map(t=>t.p.reduce((s,p)=>s+lvl(p),0)/(t.p.length||1));
+  return`<div class="page"><div><h1>Equipas</h1><p class="mute">Toca em dois jogadores para os trocar.${new Set(L.teams.map(t=>t.p.length)).size>1?' As médias ficam parecidas, a contar que quem está a mais roda.':''}</p></div>
+  ${L.teams.map((t,i)=>`<section class="team" style="${bg(i)}"><div class="row"><input id="tn${i}" data-i="${i}" maxlength="14" aria-label="Nome da equipa" value="${esc(t.n)}"><span style="flex:none">${t.p.length} jogadores, média ${lt(av[i])}</span></div>
+  <div class="chips">${t.p.map((p,j)=>`<button data-a="sw" data-i="${i}" data-j="${j}" class="${sel&&sel[0]===i&&sel[1]===j?'sel':''}">${esc(p)}</button>`).join('')}</div></section>`).join('')}
+  <div class="row">${on?'':'<button data-a="mk">Baralhar</button>'}<button data-a="cpT">Copiar para o grupo</button></div>
+  ${rot()?'':`<div class="row">${[['0','Corrido'],['1','Com limite']].map(([v,n])=>{const x=(v==='1')===cap();return`<button data-a="cap" data-v="${v}" aria-pressed="${x}" style="${x?'background:var(--ink);color:var(--bg)':''}">${n}</button>`}).join('')}</div>`}
+  ${cap()?`<div class="row"><label>Golos para acabar<input id="goals" type="number" inputmode="numeric" min="1" max="20" value="${D.goals}"></label><label>Minutos por jogo<input id="mins" type="number" inputmode="numeric" min="1" max="60" value="${D.mins}"></label></div>`:'<p class="mute">Sem limite de golos nem de tempo. Acaba quando quiseres.</p>'}
+  ${on?`<button class="go" data-a="tab" data-v="jogo">Voltar ao jogo</button><button data-a="endday">${arm==='endday'?(cap()&&L.cur&&L.cur.phase!=='fim'&&(L.cur.acc||L.cur.at)?'O jogo a meio não conta. Terminar?':'Toca outra vez para terminar'):'Terminar pelada'}</button>`:`<button class="go" data-a="start">Começar pelada</button><button data-a="back">Mudar a lista</button>`}</div>`};
+const vGame=()=>{const c=L.cur;if(!c)return`<div class="page"><h1>Ainda não há jogo</h1><p>Cola a lista, faz as equipas e volta aqui.</p><button class="go" data-a="tab" data-v="equipas">Fazer equipas</button></div>`;
+  if(c.phase==='fim'){const w=c.ga===c.gb?null:c.ga>c.gb?c.a:c.b,stay=c.out===null?w??c.a:c.out===c.a?c.b:c.a,inn=L.queue[0];
+    const why=w!==null?'':c.gold!==null?`Golo de ouro de ${T(c.gold)}. Conta como empate.`:`${T(c.out??c.a)} está há mais tempo em campo.`;
+    return`<div class="play"><div class="end" style="${bg(stay)}"><h1>${T(c.a)} ${c.ga}–${c.gb} ${T(c.b)}</h1>
+    ${rot()?`<p>${why}</p><p><b>Sai ${T(c.out)}, entra ${T(inn)}.</b></p>`:`<p>${w!==null?'Ganhou '+T(w)+'.':'Empate.'}</p>`}
+    ${cap()?`<button class="go" data-a="next">Próximo jogo</button><button data-a="endday">${arm==='endday'?'Toca outra vez para terminar':'Terminar pelada'}</button>`:'<button class="go" data-a="close1">Fechar pelada e ver tabela</button>'}<button data-a="undo">${cap()?'Corrigir':'Voltar ao jogo'}</button></div></div>`}
+  const st=c.phase,ouro=st==='ouro',h=(t,s)=>`<button class="half" data-a="goal" data-t="${t}" style="${bg(t)}" aria-label="Golo de ${T(t)}"><span class="n">${T(t)}</span><span class="s">${s}</span><span>${st==='pronto'?L.teams[t].p.length+' jogadores':'Toca para golo'}</span></button>`;
+  return`<div class="play"><div class="clock">${ouro?'<div class="num" style="font-size:44px">Golo de ouro</div>':`<button data-a="pp">${c.at?'Pausa':c.acc?'Retomar':'Iniciar'}</button><div class="num" id="clock">${clockText()}</div><button data-a="undo" ${L.undo.length?'':'disabled style="opacity:.4"'}>Anular</button>`}</div>
+  <div class="court">${h(c.a,c.ga)}${h(c.b,c.gb)}</div>
+  <div class="foot"><p>${ouro?'Quem marcar fica. O jogo conta como empate.':rot()?`Jogo ${L.games.length+1}. A seguir: <b>${L.queue.map(T).join(', ')}</b>`:cap()?'Jogo '+(L.games.length+1):'Jogo corrido, sem limite.'}</p>
+  ${st==='pronto'?`<div class="row">${rot()&&!L.games.length?'<button data-a="who">Mudar quem começa</button>':''}</div><button class="go" data-a="pp">Apito inicial</button>`:ouro?'<button data-a="undo">Voltar atrás</button>':`<button data-a="fin">${cap()?'Acabar jogo agora':'Terminar pelada'}</button>`}</div></div>`};
+const nice=d=>d.split('-').reverse().slice(0,2).join('/');
+const col=c=>COL[c]||COL[0];
+const cur=()=>D.sessions[scope]?scope:null;
+const vTable=()=>{const all=Object.entries(D.sessions).sort((a,b)=>a[0]<b[0]?1:-1),id=cur(),live=today();
+  if(!all.length)return`<div class="page"><h1>Tabela</h1><p>Aparece aqui quando acabar o primeiro jogo: quem ganhou a pelada, jogos, vitórias e golos de cada um.</p></div>`;
+  const th=(k,n)=>`<th aria-sort="${sort===k?'descending':'none'}"><button class="th" data-a="so" data-v="${k}">${n}</button></th>`;
+  const tbl=(r,al)=>`<table><thead><tr><th>Jogador</th>${al?th('pw','Peladas'):''}<th>J</th>${th('v','V')}<th>E</th><th>D</th>${th('g','Golos')}</tr></thead><tbody>${r.map(p=>`<tr><td>${esc(p.n)}</td>${al?`<td class="g">${p.pw}<small class="mute">/${p.pp}</small></td>`:''}<td>${p.j}</td><td>${p.v}</td><td>${p.e}</td><td>${p.d}</td><td class="g">${p.g}</td></tr>`).join('')}</tbody></table>`;
+  const tabs=live?`<div class="row">${[[L.sid,'Esta pelada'],['sempre','Desde sempre']].map(([v,n])=>{const on=id?id===v:v==='sempre';return`<button data-a="sc" data-v="${v}" aria-pressed="${on}" style="${on?'background:var(--ink);color:var(--bg)':''}">${n}</button>`}).join('')}</div>`:'';
+  if(id){const t=D.sessions[id],on=id===L.sid,k=rank(t),w=k.win,c=w?col(w.c):null;
+    return`<div class="page"><h1>Pelada de ${esc(nice(t.date))}</h1>${tabs}
+    ${w?`<section class="team" style="background:${c[1]};color:${c[2]}"><p>${on?'Vai à frente':'Ganhou a pelada'}</p><p class="num" style="font-size:44px">${esc(w.n)}</p><p style="font-size:18px;font-weight:600">${w.p.map(esc).join(', ')}</p></section>`:`<section class="team" style="background:var(--soft)"><p class="num" style="font-size:32px">${on?'Está tudo empatado':'Ninguém ganhou'}</p>${on?'':'<p>As equipas da frente acabaram empatadas em tudo.</p>'}</section>`}
+    <table><thead><tr><th>Equipa</th><th>J</th><th>V</th><th>E</th><th>D</th><th>Golos</th><th>Pts</th></tr></thead><tbody>${k.r.map(q=>`<tr><td><i class="dot" style="background:${col(q.c)[1]}"></i>${esc(q.n)}</td><td>${q.j}</td><td>${q.v}</td><td>${q.e}</td><td>${q.d}</td><td>${q.gm}–${q.gs}</td><td class="g">${q.pts}</td></tr>`).join('')}</tbody></table>
+    <div><h2>Jogadores</h2>${tbl(stats([t],sort==='pw'?'g':sort),false)}</div>
+    <button data-a="cpS">Copiar resumo para o grupo</button>
+    <div><h2>Jogos</h2>${t.games.map(g=>{const A=t.teams[g.a],B=t.teams[g.b];return`<div class="res"><i style="background:${col(A.c)[1]}"></i><span>${esc(A.n)}</span><b>${esc(g.ga)}–${esc(g.gb)}</b><span>${esc(B.n)}</span><i style="background:${col(B.c)[1]}"></i></div>`}).join('')}</div>
+    ${on?'':`<div class="row"><button data-a="sc" data-v="sempre">Ver todas</button><button data-a="del" data-id="${esc(id)}">${arm==='del'+id?'Apagar mesmo?':'Apagar pelada'}</button></div>`}</div>`}
+  const done=all.filter(x=>x[0]!==L.sid);
+  return`<div class="page"><h1>Tabela</h1>${tabs}
+  ${tbl(stats(all.map(x=>x[1]),sort),true)}
+  <p class="mute">Peladas: ganhas/jogadas. Toca em Peladas, V ou Golos para ordenar.</p>
+  <button data-a="cpS">Copiar resumo para o grupo</button>
+  ${done.length?`<div><h2>Peladas</h2>${done.map(([k,s])=>{const w=rank(s).win;return`<button class="ped" data-a="sc" data-v="${esc(k)}"><i class="dot" style="background:${w?col(w.c)[1]:'var(--line)'}"></i><span><b>${esc(nice(s.date))}: ${w?'ganhou '+esc(w.n):'empate'}</b><small class="mute">${w?w.p.map(esc).join(', '):'Ninguém ganhou'}</small></span></button>`}).join('')}</div>`:''}</div>`};
+const vSheet=()=>{const c=L.cur,g=c.goals[c.goals.length-1];if(!g)return'';const o=g.t===c.a?c.b:c.a;
+  return`<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="Quem marcou"><h2>Golo de ${T(g.t)}. Quem marcou?</h2><div class="pick">${L.teams[g.t].p.map((p,j)=>`<button data-a="sco" data-j="${j}" style="${bg(g.t)}">${esc(p)}</button>`).join('')}</div>
+  <div class="row"><button data-a="sco" data-j="-2">Autogolo</button><button data-a="sco" data-j="-1">Não sei</button><button data-a="sco" data-j="-3">Foi engano</button></div></div></div>`};
+const render=()=>{rerate();const m=$('main'),y=m.scrollTop,k=tab+L.step;
+  m.innerHTML=tab==='jogo'?vGame():tab==='tabela'?vTable():L.step==='lista'?vList():vTeams();
+  m.scrollTop=render.k===k?y:0;render.k=k;
+  $('over').innerHTML=sheet?vSheet():'';
+  for(const b of document.querySelectorAll('nav button'))b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  keep()};
+let tt;const toast=s=>{$('toast').innerHTML='<span></span>';$('toast').firstChild.textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('toast').innerHTML='',2600)};
+const copy=async s=>{try{await navigator.clipboard.writeText(s);toast('Copiado. Cola no WhatsApp.')}
+  catch(e){$('over').innerHTML=`<div class="veil"><div class="sheet"><h2>Copia este texto</h2><textarea rows="9" readonly>${esc(s)}</textarea><button data-a="close">Fechar</button></div></div>`;$('over').querySelector('textarea').select()}};
+
+/* ---------- ações ---------- */
+const A={
+  auto:()=>{D.auto=!D.auto},
+  tab:d=>{tab=d.v;sel=null},
+  add:()=>{const a=parse(L.draft);if(!a.length)return toast('Não encontrei nomes nesse texto.');addNames(a);L.draft=''},
+  demo:()=>{L.draft='Pelada amanhã 21h\n'+['Tiago','Gui','Zé Pedro','Nuno','Bernardo','Chico','Dani','Fábio','Hugo','Ivo','Kiko','Leo','Miguel','Paulo','Simão'].map((n,i)=>`${i+1}. ${n}`).join('\n');toast('Nomes inventados. Toca em Juntar à lista.')},
+  rm:d=>L.names.splice(+d.i,1),
+  nt:d=>L.nt=+d.v===autoT()?0:+d.v, cap:d=>L.cap=d.v==='1',
+  mk:()=>{sel=null;makeTeams()}, back:()=>{L.step='lista'},
+  sw:d=>{const i=+d.i,j=+d.j;if(!sel)sel=[i,j];else{const[a,b]=sel;if(a!==i)[L.teams[a].p[b],L.teams[i].p[j]]=[L.teams[i].p[j],L.teams[a].p[b]];sel=null}},
+  cpT:()=>{copy(L.teams.map(t=>`*${t.n}*\n${t.p.join(', ')}`).join('\n\n'));return 1},
+  start:()=>{startDay();scope=L.sid;tab='jogo'},
+  who:()=>{const o=[L.cur.b,...L.queue,L.cur.a];L.cur=newCur(o[0],o[1]);L.queue=o.slice(2);L.since={[o[0]]:0,[o[1]]:0}},
+  pp:()=>{const c=L.cur;wake();if(c.at){c.acc=elapsed(c);c.at=null}else{if(c.phase==='pronto'){warned=false;beep(1)}c.phase='joga';c.at=Date.now()}},
+  goal:d=>{if(L.cur.phase==='pronto')return toast('Dá primeiro o apito inicial.');goal(+d.t)},
+  sco:d=>{const j=+d.j,c=L.cur,g=c.goals[c.goals.length-1];sheet=false;
+    if(j===-3)return undo();if(j>=0)g.p=L.teams[g.t].p[j];else if(j===-2)g.own=true;save()},
+  fin:()=>{snap();finish()}, next:()=>{next();warned=false}, undo,
+  close1:()=>{arm='endday';A.endday()},
+  endday:()=>{if(arm!=='endday'){arm='endday';return}if(!cap()&&L.cur.phase==='joga')finish();save();const n=L.names,id=L.sid;L=fresh();L.names=n;arm=null;tab='tabela';scope=D.sessions[id]?id:'sempre'},
+  sc:d=>{scope=d.v;$('main').scrollTop=0}, so:d=>sort=d.v,
+  del:d=>{const k='del'+d.id;if(arm!==k){arm=k;return}arm=null;scope='sempre';delete D.sessions[d.id];put('sessoes/'+d.id,null)},
+  cpS:()=>{const id=cur(),t=id&&D.sessions[id],pl=(n,a,b)=>n+' '+(n===1?a:b);
+    if(t){const k=rank(t),w=k.win,on=id===L.sid;copy(`*Pelada de ${nice(t.date)}*\n${w?`${on?'Vai à frente':'Ganhou'}: *${w.n}* (${w.p.join(', ')})`:'Empate, ninguém ganhou'}\n\n${k.r.map(q=>`${q.n}: ${pl(q.pts,'ponto','pontos')}, ${q.v}V ${q.e}E ${q.d}D`).join('\n')}\n\n*Marcadores*\n${stats([t]).filter(p=>p.g).map(p=>`${p.n}: ${p.g}`).join('\n')||'Sem golos registados'}`)}
+    else copy('*Desde sempre*\n'+stats(Object.values(D.sessions),sort).map(p=>`${p.n}: ${pl(p.pw,'pelada ganha','peladas ganhas')} em ${p.pp}, ${pl(p.g,'golo','golos')}`).join('\n'));
+    return 1},
+  close:()=>{}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a!=='endday'&&a!=='del')arm=null;if(A[a](b.dataset)!==1)render()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='draft')L.draft=t.value;
+  else if(/^tn\d$/.test(t.id))L.teams[+t.dataset.i].n=t.value.trim()||COL[L.teams[+t.dataset.i].c][0];
+  else if(/^lv\d+$/.test(t.id))return;
+  else if(t.id==='goals'||t.id==='mins'){const v=Math.round(+t.value);if(v>=1&&v<=60)D[t.id]=v}
+  keep()});
+document.addEventListener('change',e=>{const t=e.target;if(/^lv\d+$/.test(t.id)){setLvl(L.names[+t.dataset.i],+t.value);render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(L.cur?.at)wake()}});
+setInterval(tick,200);render();
+
+/* ---------- base de dados ---------- */
+(async()=>{try{db=await window.claude?.use?.('db')}catch(e){}if(!db)return;
+  const sub=(col,box)=>db.collection(col).onSnapshot(s=>{if(s.metadata?.fromCache)return;const o={};
+    for(const d of s.docs)o[d.id]=JSON.parse(JSON.stringify(d.data()));
+    for(const k in D.dirty)if(k.startsWith(col+'/')){const id=k.slice(col.length+1);D.dirty[k]===null?delete o[id]:o[id]=D.dirty[k]}
+    D[box]=o;keep();const f=document.activeElement;if(!sheet&&!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))render()},()=>{});
+  sub('jogadores','players');sub('sessoes','sessions');flush();setInterval(flush,15000)})();
+window.__t={get L(){return L},D,parse,balance,stats,rank,rate,rerate};
+}
+</script></body></html>

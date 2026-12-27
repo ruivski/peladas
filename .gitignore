@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+dados/
+.DS_Store
+
+# Contexto pessoal, não é para publicar
+SOBRE-MIM.md
