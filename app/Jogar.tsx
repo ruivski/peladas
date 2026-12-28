@@ -1,24 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { guardarPelada } from '../src/estado.ts';
-import { golo as novoGolo, resultado, tempoJogado, type Golo, type Lado } from '../src/jogo.ts';
+import { guardarPelada, type Estado } from '../src/estado.ts';
+import { resultado, tempoJogado, type Lado } from '../src/jogo.ts';
 import * as regras from '../src/pelada.ts';
 import type { Pelada } from '../src/pelada.ts';
 import type { Mudar } from './App.tsx';
-import { Coletes } from './Coletes.tsx';
+import { Corrigir } from './Corrigir.tsx';
 import { corDa, nomeDa } from './cores.ts';
 import { Folha } from './Folha.tsx';
+import { MudarJogadores } from './MudarJogadores.tsx';
 import { apito, prepararSom, useEcraAceso } from './telemovel.ts';
 import { ESPERA, useEspera } from './toques.ts';
 
-type Aberta = { tipo: 'mais' | 'trocar' | 'corrigir' | 'terminar' | 'voltar-atras' } | { tipo: 'outro-golo'; lado: Lado } | null;
+type Aberta = { tipo: 'mais' | 'jogadores' | 'corrigir' | 'terminar' | 'voltar-atras' } | { tipo: 'outro-golo'; lado: Lado } | null;
 
 const LADOS = ['a', 'b'] as const;
 const outroLado = (lado: Lado): Lado => (lado === 'a' ? 'b' : 'a');
 /** Dois toques seguidos são quase sempre um só golo. */
 const ENTRE_GOLOS = 800;
 
-export function Jogar({ pelada: p, mudar, visivel, aoTerminar }: {
-  pelada: Pelada; mudar: Mudar; visivel: boolean; aoTerminar: (ficouGuardada: boolean) => void;
+export function Jogar({ estado, pelada: p, mudar, visivel, aoTerminar }: {
+  estado: Estado; pelada: Pelada; mudar: Mudar; visivel: boolean; aoTerminar: (ficouGuardada: boolean) => void;
 }) {
   const [aberta, setAberta] = useState<Aberta>(null);
   const agora = useAgora(p.jogo.relogio.desde !== null);
@@ -79,6 +80,7 @@ export function Jogar({ pelada: p, mudar, visivel, aoTerminar }: {
   const fechar = () => setAberta(null);
 
   if (!visivel) return null;
+  const jogadoresDe = (lado: Lado) => p.jogadores?.[lado] ?? p.equipas[jogo[lado]]!;
   const podeMarcar = jogo.fase === 'a-jogar' || ouro;
   const marcaram = [...jogo.golos, ...(p.ouro ? [p.ouro] : [])];
   return (
@@ -101,7 +103,7 @@ export function Jogar({ pelada: p, mudar, visivel, aoTerminar }: {
       <div className="campo" data-parado={!podeMarcar || undefined}>
         {LADOS.map((lado) => (
           <div key={lado} style={corDa(jogo[lado])}>
-            {(p.jogadores?.[lado] ?? p.equipas[jogo[lado]]!).map((nome) => {
+            {jogadoresDe(lado).map((nome) => {
               const quantos = marcaram.filter((g) => g.marcador === nome).length;
               return (
                 <button key={nome} className="colete" disabled={!podeMarcar}
@@ -150,17 +152,14 @@ export function Jogar({ pelada: p, mudar, visivel, aoTerminar }: {
           {(ouro || acabado) && p.anteriores.length > 0 && <button className="contorno" onClick={() => { fechar(); anular(); }}>Anular a última coisa</button>}
           {jogo.fase === 'a-jogar' && p.limites !== null
             && <button className="contorno" onClick={() => { naPelada((atual) => regras.acabarJogo(atual, Date.now())); fechar(); }}>Acabar jogo agora</button>}
-          <button className="contorno" onClick={() => setAberta({ tipo: 'trocar' })}>Trocar jogadores</button>
+          <button className="contorno" onClick={() => setAberta({ tipo: 'jogadores' })}>Mudar jogadores</button>
           <button className="cheio" onClick={() => setAberta({ tipo: 'terminar' })}>Terminar pelada</button>
         </Folha>
       )}
-      {aberta?.tipo === 'trocar' && (
-        <Folha titulo="Trocar jogadores" fechar="Pronto" aoFechar={fechar}>
-          <Coletes equipas={p.equipas} aoTrocar={(um, outro) => naPelada((atual) => regras.trocarJogadores(atual, um, outro))} />
-        </Folha>
-      )}
+      {aberta?.tipo === 'jogadores' && <MudarJogadores estado={estado} pelada={p} mudar={mudar} aoFechar={fechar} />}
       {aberta?.tipo === 'corrigir' && (
-        <Corrigir pelada={p} aoFechar={fechar} aoGuardar={(novos) => { naPelada((atual) => regras.alterarResultado(atual, novos)); fechar(); }} />
+        <Corrigir jogo={{ ...jogo, jogadores: { a: jogadoresDe('a'), b: jogadoresDe('b') } }} aoFechar={fechar}
+          aoGuardar={({ golos: novos }) => { naPelada((atual) => regras.alterarResultado(atual, novos)); fechar(); }} />
       )}
       {aberta?.tipo === 'voltar-atras' && (
         <Folha titulo="Voltar ao jogo anterior?" aoFechar={fechar} fechar="Ficar neste jogo">
@@ -197,49 +196,6 @@ function Fim({ pelada: p }: { pelada: Pelada }) {
         <p style={corDa(entra)}><span className="faixa">Entra o {nomeDa(entra)}</span></p>
       </>}
     </div>
-  );
-}
-
-/** Juntar ou tirar golos de um jogo que já acabou. Só muda quando se guarda. */
-function Corrigir({ pelada: p, aoGuardar, aoFechar }: {
-  pelada: Pelada; aoGuardar: (golos: readonly Golo[]) => void; aoFechar: () => void;
-}) {
-  const [golos, setGolos] = useState(p.jogo.golos);
-  const [aJuntar, setAJuntar] = useState<Lado | null>(null);
-  const { a, b } = resultado({ golos });
-  const equipa = (lado: Lado) => nomeDa(p.jogo[lado]);
-  const jogadores = (lado: Lado) => p.jogadores?.[lado] ?? p.equipas[p.jogo[lado]]!;
-  const juntar = (golo: Golo) => { setGolos([...golos, golo]); setAJuntar(null); };
-
-  if (aJuntar !== null) {
-    return (
-      <Folha key="marcador" titulo={`Quem marcou pelo ${equipa(aJuntar)}?`} aoFechar={() => setAJuntar(null)}>
-        <div className="grelha" style={corDa(p.jogo[aJuntar])}>
-          {jogadores(aJuntar).map((nome) => (
-            <button key={nome} className="colete" onClick={() => juntar({ ...novoGolo(aJuntar), marcador: nome })}>{nome}</button>
-          ))}
-        </div>
-        <button className="contorno" onClick={() => juntar(novoGolo(aJuntar))}>Não se sabe</button>
-        <button className="contorno" onClick={() => juntar({ ...novoGolo(aJuntar), autogolo: true })}>Autogolo do {equipa(outroLado(aJuntar))}</button>
-      </Folha>
-    );
-  }
-  return (
-    <Folha key="golos" titulo={`${equipa('a')} ${a}-${b} ${equipa('b')}`} fechar="Não alterar" aoFechar={aoFechar}>
-      {golos.length === 0 && <p>Sem golos.</p>}
-      <ul className="nomes">
-        {golos.map((golo, i) => (
-          <li key={i}><span><i className="cor" style={corDa(p.jogo[golo.lado])} />{golo.marcador ?? (golo.autogolo ? 'Autogolo' : 'Não se sabe')}</span>
-            <button aria-label={`Tirar golo ${i + 1}, do ${equipa(golo.lado)}`} onClick={() => setGolos(golos.filter((_, j) => j !== i))}>Tirar</button></li>
-        ))}
-      </ul>
-      <div className="lado-a-lado">
-        {LADOS.map((lado) => (
-          <button key={lado} className="colete" style={corDa(p.jogo[lado])} onClick={() => setAJuntar(lado)}>Mais um do {equipa(lado)}</button>
-        ))}
-      </div>
-      <button className="cheio" onClick={() => aoGuardar(golos)}>Guardar resultado</button>
-    </Folha>
   );
 }
 

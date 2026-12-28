@@ -1,24 +1,36 @@
 import { useState } from 'react';
-import { apagarPelada, type PeladaGuardada } from '../src/estado.ts';
+import { presentes } from '../src/alcunhas.ts';
+import { apagarPelada, corrigirJogo, corrigirPelada, historicoCerto, type Correcao, type Estado, type PeladaGuardada } from '../src/estado.ts';
 import type { Golo } from '../src/jogo.ts';
 import { resultado } from '../src/jogo.ts';
 import type { JogoFeito } from '../src/pelada.ts';
 import { classificacao, vencedor } from '../src/tabela.ts';
 import type { Mudar } from './App.tsx';
 import { Classificacao } from './Classificacao.tsx';
+import { Copia } from './Copia.tsx';
 import { corDa, nomeDa } from './cores.ts';
+import { Corrigir } from './Corrigir.tsx';
 import { Folha } from './Folha.tsx';
 
 /** As peladas que já acabaram, da mais recente para a mais antiga. A última vem aberta. */
-export function Historico({ historico, mudar }: { historico: readonly PeladaGuardada[]; mudar: Mudar }) {
+export function Historico({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
+  const historico = historicoCerto(estado);
+  const [aCorrigir, setACorrigir] = useState<{ pelada: PeladaGuardada; indice: number } | null>(null);
   const [aApagar, setAApagar] = useState<PeladaGuardada | null>(null);
   return (
     <main className="pagina">
       <h1>Peladas anteriores</h1>
       {historico.length === 0 && <p>Quando terminares uma pelada, ela fica aqui.</p>}
       {historico.map((pelada, i) => (
-        <Pelada key={pelada.quando} pelada={pelada} aberta={i === historico.length - 1} aoApagar={() => setAApagar(pelada)} />
+        <Pelada key={pelada.quando} pelada={pelada} aberta={i === historico.length - 1}
+          aoApagar={() => setAApagar(pelada)} aoCorrigir={(indice) => setACorrigir({ pelada, indice })} />
       )).reverse()}
+      <Copia estado={estado} mudar={mudar} />
+      {aCorrigir !== null && (
+        <Corrigir jogo={aCorrigir.pelada.jogos[aCorrigir.indice]!} conhecidos={presentes(aCorrigir.pelada)}
+          aviso={(correcao) => mudaVencedor(aCorrigir.pelada, aCorrigir.indice, correcao)} aoFechar={() => setACorrigir(null)}
+          aoGuardar={(correcao) => { mudar((e) => corrigirJogo(e, aCorrigir.pelada.quando, aCorrigir.indice, correcao)); setACorrigir(null); }} />
+      )}
       {aApagar !== null && (
         <Folha titulo="Apagar esta pelada?" fechar="Não apagar" aoFechar={() => setAApagar(null)}>
           <p>A de {dia(aApagar.quando)} sai do histórico e da tabela. Não dá para voltar atrás.</p>
@@ -29,8 +41,8 @@ export function Historico({ historico, mudar }: { historico: readonly PeladaGuar
   );
 }
 
-function Pelada({ pelada: { quando, equipas, jogos }, aberta, aoApagar }: {
-  pelada: PeladaGuardada; aberta: boolean; aoApagar: () => void;
+function Pelada({ pelada: { quando, equipas, jogos }, aberta, aoApagar, aoCorrigir }: {
+  pelada: PeladaGuardada; aberta: boolean; aoApagar: () => void; aoCorrigir: (indice: number) => void;
 }) {
   const linhas = classificacao(jogos, equipas);
   const primeira = vencedor(linhas);
@@ -46,13 +58,20 @@ function Pelada({ pelada: { quando, equipas, jogos }, aberta, aoApagar }: {
         <p key={l.equipa}><i className="cor" style={corDa(l.equipa)} />{l.plantel.join(', ') || 'Não chegou a jogar'}</p>
       ))}
       <h2>{jogos.length === 1 ? 'Jogo' : 'Jogos'}</h2>
-      <ol className="jogos">{jogos.map((jogo, i) => <Jogo key={i} jogo={jogo} />)}</ol>
+      <ol className="jogos">{jogos.map((jogo, i) => <Jogo key={i} jogo={jogo} aoCorrigir={() => aoCorrigir(i)} />)}</ol>
       <button className="contorno apagar" onClick={aoApagar}>Apagar esta pelada</button>
     </details>
   );
 }
 
-function Jogo({ jogo }: { jogo: JogoFeito }) {
+function mudaVencedor(pelada: PeladaGuardada, indice: number, correcao: Correcao): string | null {
+  const ganha = ({ jogos, equipas }: PeladaGuardada) => vencedor(classificacao(jogos, equipas))?.equipa ?? null;
+  const depois = ganha(corrigirPelada(pelada, indice, correcao));
+  if (depois === ganha(pelada)) return null;
+  return depois === null ? 'Com isto, a pelada fica empatada e ninguém leva a vitória.' : `Com isto, quem ganha a pelada passa a ser o ${nomeDa(depois)}.`;
+}
+
+function Jogo({ jogo, aoCorrigir }: { jogo: JogoFeito; aoCorrigir: () => void }) {
   const { a, b } = resultado(jogo);
   return (
     <li>
@@ -68,6 +87,7 @@ function Jogo({ jogo }: { jogo: JogoFeito }) {
         </div>
       )}
       {jogo.ouro && <p className="marcadores">Golo de ouro do {nomeDa(jogo[jogo.ouro.lado])}: {marcadores([jogo.ouro])}</p>}
+      <button className="alterar" onClick={aoCorrigir}>Alterar</button>
     </li>
   );
 }

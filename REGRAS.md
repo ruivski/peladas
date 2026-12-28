@@ -47,6 +47,12 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - Um golo tocado enquanto o ecrã ainda mostra o jogo conta, mesmo que o tempo já se tenha esgotado.
 - Se o jogo acabou aos golos e afinal não chegou lá, continua de onde ia, com o relógio parado até se retomar. Se o tempo já se esgotou, ou se alguém o acabou, continua acabado.
 
+## Corrigir uma pelada antiga
+
+- Dá para alterar os golos e quem jogou em cada jogo. A tabela, os níveis e quem ganhou a pelada acertam-se sozinhos.
+- As equipas e a ordem dos jogos não mudam, mesmo que a correção fizesse sair outra equipa: foram esses jogos que se jogaram.
+- O golo de ouro só se mantém se o jogo continuar empatado.
+
 ## Pausa e anular
 
 - O tempo em pausa não conta.
@@ -55,6 +61,9 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 
 ## Trocar jogadores
 
+- Quem chega a meio entra na equipa com menos jogadores. É só a sugestão da app: dá para escolher outra.
+- Quem se vai embora a meio de um jogo ainda conta nesse jogo, mas não nos seguintes. Uma equipa nunca fica vazia.
+- Quem entra a meio de um jogo conta como se o tivesse feito todo. É um limite conhecido, mais visível no corrido.
 - Uma troca a meio do jogo faz o jogo inteiro contar para a equipa em que o jogador acabou. É um limite conhecido.
 - Uma troca depois de o jogo acabar só conta a partir do seguinte.
 
@@ -71,6 +80,7 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - Os golos da pelada a decorrer já contam. A vitória e a pelada só contam quando ela terminar.
 - Ordena-se por vitórias, peladas ou golos, do maior para o menor ou ao contrário. Em caso de empate: mais vitórias, menos peladas jogadas, mais golos e, por fim, o nome.
 - O mesmo nome com ou sem acentos ou maiúsculas é o mesmo jogador.
+- Dá para dizer que dois nomes são a mesma pessoa, e para os separar outra vez. Quem esteve na mesma pelada não pode ser a mesma pessoa.
 
 ## Golos
 
