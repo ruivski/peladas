@@ -1,5 +1,6 @@
 import * as jogos from './jogo.ts';
 import type { Golo, Jogo, Lado, Limites } from './jogo.ts';
+import { chave } from './nomes.ts';
 import { quemSai } from './quemSai.ts';
 
 export type Equipas = readonly (readonly string[])[];
@@ -31,6 +32,8 @@ type Momento = {
 
 export type Pelada = Momento & {
   equipas: Equipas;
+  /** Quem se foi embora a meio do jogo atual. Esse jogo ainda conta para eles. */
+  sairam: readonly { equipa: number; nome: string }[];
   limites: Limites;
   anteriores: readonly Momento[];
 };
@@ -39,7 +42,7 @@ const MAXIMO_ANULAR = 12;
 
 export function novaPelada(equipas: Equipas, limites: Limites): Pelada {
   return {
-    equipas, limites, anteriores: [], feitos: [], jogadores: null, ouro: null,
+    equipas, sairam: [], limites, anteriores: [], feitos: [], jogadores: null, ouro: null,
     jogo: jogos.novoJogo(0, 1),
     fila: equipas.map((_, i) => i).slice(2),
     entrouApos: { 0: 0, 1: 0 },
@@ -110,7 +113,7 @@ export function quemSaiDoJogo(p: Pelada): number | 'golo-de-ouro' | null {
 export function proximoJogo(p: Pelada): Pelada {
   const sai = quemSaiDoJogo(p);
   if (p.jogo.fase !== 'acabado' || sai === 'golo-de-ouro' || p.limites === null) return p;
-  const seguinte = { ...p, feitos: jogosFeitos(p), jogadores: null, ouro: null, anteriores: guardar(p) };
+  const seguinte = { ...p, sairam: [], feitos: jogosFeitos(p), jogadores: null, ouro: null, anteriores: guardar(p) };
   const { a, b } = p.jogo;
   if (sai === null) return { ...seguinte, jogo: jogos.novoJogo(a, b) };
   const [entra, ...resto] = p.fila as [number, ...number[]];
@@ -135,7 +138,7 @@ export function jogosComOAtual(p: Pelada): readonly JogoFeito[] {
 
 function jogoAtual(p: Pelada): JogoFeito {
   const { a, b, golos } = p.jogo;
-  const jogadores = p.jogadores ?? emCampo(p.equipas, p.jogo);
+  const jogadores = p.jogadores ?? emCampo(p, p.jogo);
   return { a, b, golos, ouro: p.ouro, jogadores, corrido: p.limites === null };
 }
 
@@ -182,6 +185,34 @@ export function trocar(equipas: Equipas, um: Lugar, outro: Lugar): Equipas {
   });
 }
 
+/** Onde entra quem chega: na equipa com menos jogadores. Se houver empate, numa que esteja de fora. */
+export function equipaParaEntrar(p: Pelada): number {
+  const tamanho = (equipa: number) => p.equipas[equipa]!.length;
+  return [...p.fila, p.jogo.a, p.jogo.b].reduce((menor, equipa) => (tamanho(equipa) < tamanho(menor) ? equipa : menor));
+}
+
+/** Alguém que chega a meio da pelada, para a equipa que se escolher. Se já lá está alguém com esse nome, não muda nada. */
+export function chegou(p: Pelada, nome: string, entra = equipaParaEntrar(p)): Pelada {
+  if (nome.trim() === '' || p.equipas[entra] === undefined || p.equipas.flat().some((outro) => chave(outro) === chave(nome))) return p;
+  return {
+    ...p,
+    equipas: p.equipas.map((equipa, i) => (i === entra ? [...equipa, nome] : equipa)),
+    sairam: p.sairam.filter((quem) => chave(quem.nome) !== chave(nome)),
+  };
+}
+
+/** Alguém que se vai embora. O jogo a decorrer ainda conta para ele. Uma equipa nunca fica vazia. */
+export function foiEmbora(p: Pelada, { equipa, posicao }: Lugar): Pelada {
+  const nome = p.equipas[equipa]?.[posicao];
+  if (nome === undefined || p.equipas[equipa]!.length === 1) return p;
+  const estavaAJogar = p.jogo.fase === 'a-jogar' && (equipa === p.jogo.a || equipa === p.jogo.b);
+  return {
+    ...p,
+    equipas: p.equipas.map((nomes, i) => (i === equipa ? nomes.toSpliced(posicao, 1) : nomes)),
+    sairam: estavaAJogar ? [...p.sairam, { equipa, nome }] : p.sairam,
+  };
+}
+
 function comUltimoGolo(p: Pelada, quem: Pick<Golo, 'marcador' | 'autogolo'>): Pelada {
   if (p.ouro !== null) return { ...p, ouro: { ...p.ouro, ...quem } };
   const ultimo = p.jogo.golos.at(-1);
@@ -197,12 +228,15 @@ function comJogo(p: Pelada, jogo: Jogo, anteriores = p.anteriores): Pelada {
   return {
     ...p, jogo, anteriores,
     ouro: acabou && a === b ? p.ouro : null,
-    jogadores: acabou ? p.jogadores ?? emCampo(p.equipas, jogo) : null,
+    jogadores: acabou ? p.jogadores ?? emCampo(p, jogo) : null,
   };
 }
 
-function emCampo(equipas: Equipas, jogo: Jogo): JogoFeito['jogadores'] {
-  return { a: equipas[jogo.a] ?? [], b: equipas[jogo.b] ?? [] };
+function emCampo({ equipas, sairam }: Pelada, jogo: Jogo): JogoFeito['jogadores'] {
+  const de = (equipa: number) => [
+    ...equipas[equipa] ?? [], ...sairam.filter((quem) => quem.equipa === equipa).map((quem) => quem.nome),
+  ];
+  return { a: de(jogo.a), b: de(jogo.b) };
 }
 
 function guardar(p: Pelada): readonly Momento[] {
