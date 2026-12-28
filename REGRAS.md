@@ -93,6 +93,7 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - O ponto de partida pode vir do formulário anónimo do grupo, com notas de 1 a 5. A média do grupo dá 5, e com poucas respostas o nível afasta-se menos daí. Depois dá para acertar à mão.
 - Só se veem antes da pelada, no telemóvel de quem organiza. Não vão no que se copia nem na cópia de segurança.
 - As equipas equilibram-se pela média. A seguir, evita-se juntar na mesma equipa os jogadores de nível 7,5 ou mais: um a mais pesa tanto como 0,1 de diferença na média.
+- "Baralhar" sorteia entre as divisões quase tão boas como a melhor: até 0,2 a mais nessa conta, e sempre com os de nível 7,5 ou mais tão separados como na melhor.
 - Ajustam-se pela diferença de golos entre as equipas, e não só por quem ganhou:
   - espera-se mais 1 nível de média = mais 2,3 golos num corrido, ou mais 0,19 num jogo curto;
   - ganhar por mais do que se esperava sobe, e ganhar por menos desce;
