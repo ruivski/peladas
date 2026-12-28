@@ -4,6 +4,7 @@ import { LIMITES_NORMAIS, limitesPara, resultado, type Limites } from './jogo.ts
 import { juntarNomes, lerLista } from './lista.ts';
 import { calcularNiveis } from './niveis.ts';
 import { chave } from './nomes.ts';
+import { acertarNivel, type Avaliado } from './respostas.ts';
 import { chegou, novaPelada, terminarPelada, trocar, type JogoFeito, type Lugar, type Pelada } from './pelada.ts';
 import type { PeladaJogada } from './tabela.ts';
 
@@ -22,13 +23,15 @@ export type Estado = {
   /** Da mais antiga para a mais recente. */
   historico: readonly PeladaGuardada[];
   alcunhas: Alcunhas;
+  /** Níveis iniciais, por nome. São privados: não vão nas cópias nem nos textos. Quem não está aqui começa em 5. */
+  iniciais: Readonly<Record<string, number>>;
 };
 
 /** Dois por equipa, para haver com quem trocar. */
 const MINIMO_POR_EQUIPA = 2;
 
 export const ESTADO_INICIAL: Estado = {
-  nomes: [], repetidos: [], equipas: null, limites: null, pelada: null, historico: [], alcunhas: {},
+  nomes: [], repetidos: [], equipas: null, limites: null, pelada: null, historico: [], alcunhas: {}, iniciais: {},
 };
 
 export function chegamPara(estado: Estado, quantas: number): boolean {
@@ -54,8 +57,44 @@ export function escolherEquipas(estado: Estado, quantas: number, sorteio: () => 
 
 /** Outras equipas, tão equilibradas quanto possível. */
 export function baralhar(estado: Estado, quantas: number, sorteio: () => number): Estado {
+  return { ...estado, equipas: fazerEquipas(estado.nomes, quantas, niveisDe(estado).atual, sorteio) };
+}
+
+/** O nível com que cada um começou e o de agora, já com os resultados. */
+export function niveisDe(estado: Estado): Record<'inicial' | 'atual', (nome: string) => number> {
+  const iniciais = iniciaisCertos(estado);
   const jogos = historicoCerto(estado).flatMap((pelada) => pelada.jogos);
-  return { ...estado, equipas: fazerEquipas(estado.nomes, quantas, calcularNiveis(jogos, {}), sorteio) };
+  return { inicial: calcularNiveis([], iniciais), atual: calcularNiveis(jogos, iniciais) };
+}
+
+/** Se dois nomes são a mesma pessoa, vale o nível dado ao nome certo e, na falta dele, o do outro. */
+function iniciaisCertos({ iniciais, alcunhas }: Estado): Record<string, number> {
+  const entradas = Object.entries(iniciais);
+  const dosOutros = entradas.flatMap(([nome, nivel]) => {
+    const certo = alcunhas[chave(nome)];
+    return certo === undefined ? [] : [[chave(certo), nivel] as const];
+  });
+  return Object.fromEntries([...dosOutros, ...entradas.map(([nome, nivel]) => [chave(nome), nivel] as const)]);
+}
+
+/** Toda a gente que a app conhece, por ordem alfabética e já com os nomes certos. */
+export function conhecidos(estado: Estado): string[] {
+  const todos = [...Object.keys(estado.iniciais), ...estado.nomes, ...estado.historico.flatMap(presentes)];
+  const porChave = new Map(todos.map((nome) => estado.alcunhas[chave(nome)] ?? nome).map((nome) => [chave(nome), nome]));
+  return [...porChave.values()].sort((x, y) => x.localeCompare(y, 'pt'));
+}
+
+export function mudarInicial(estado: Estado, nome: string, nivel: number): Estado {
+  const outros = Object.entries(estado.iniciais).filter(([outro]) => chave(outro) !== chave(nome));
+  return { ...estado, iniciais: Object.fromEntries([...outros, [nome, acertarNivel(nivel)]]) };
+}
+
+/** Os níveis do formulário substituem os que esses jogadores tinham, e os nomes com "/" ficam logo juntos. */
+export function usarRespostas(estado: Estado, jogadores: readonly Avaliado[]): Estado {
+  return jogadores.reduce((e, { nome, outros, nivel }) => {
+    const juntos = outros.reduce((atual, outro) => mesmaPessoa(atual, outro, nome), e);
+    return mudarInicial(juntos, nome, nivel);
+  }, estado);
 }
 
 /** Com três equipas há sempre limites. Com duas, `null` é o jogo corrido. */

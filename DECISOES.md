@@ -88,6 +88,8 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **Service worker escrito à mão**, com cerca de 30 linhas. Alternativa: a biblioteca `vite-plugin-pwa`, que faz mais do que é preciso e seria outra dependência para manter.
 - **As versões novas só entram com a app em segundo plano ou ao abrir**, e nunca com uma pelada a decorrer. Alternativa: atualizar logo, que podia recarregar a página a meio de um golo.
 - **A cópia é um `.txt` com JSON lá dentro.** O Android não deixa partilhar ficheiros `.json`.
+- **Níveis iniciais por formulário, com a média simples das notas.** Alternativa: descontar a quem dá sempre notas altas ou baixas. Em grupos inventados acertava o mesmo (0,90 contra 0,91 com 8 respostas), por isso ficou a conta que se explica numa frase. Com 8 respostas, a diferença real entre a melhor e a pior equipa de uma pelada de 15 desce de 1,2 níveis para 0,5, face a começarem todos em 5. São simulações, falta confirmar com peladas reais.
+- **Notas de 1 a 5 no formulário, uma pergunta por jogador.** De 1 a 10 acertava pouco mais (0,92 contra 0,90 com 8 respostas). Em tabela, a última coluna ficava escondida nos telemóveis.
 - **`src/` não conhece o browser.** Os tipos do ecrã só existem em `app/`, por isso usar o DOM na lógica dá erro de tipos.
 
 ## Por decidir

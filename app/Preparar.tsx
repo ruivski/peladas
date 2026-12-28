@@ -8,12 +8,14 @@ import { Coletes } from './Coletes.tsx';
 import { Copiar } from './Copiar.tsx';
 import { nomeDa } from './cores.ts';
 import type { Mudar } from './App.tsx';
+import { Niveis } from './Niveis.tsx';
 import { prepararSom } from './telemovel.ts';
 
 /** Colar a lista e acertar as equipas, tudo no mesmo sítio. */
 export function Preparar({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
   const [texto, setTexto] = useState('');
   const [aviso, setAviso] = useState('');
+  const [verNiveis, setVerNiveis] = useState(false);
   const { nomes, repetidos, equipas, limites } = estado;
 
   const juntar = (mensagem: string) => {
@@ -72,6 +74,9 @@ export function Preparar({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
           </ul>
         </details>
       )}
+
+      <button className="alterar" onClick={() => setVerNiveis(true)}>Níveis</button>
+      {verNiveis && <Niveis estado={estado} mudar={mudar} aoFechar={() => setVerNiveis(false)} />}
 
       {equipas !== null && (
         <div className="fundo">
