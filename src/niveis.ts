@@ -14,8 +14,8 @@ const MAXIMO = 10;
 const CURTO = { golosPorNivel: 0.19, variancia: 1.2 };
 const CORRIDO = { golosPorNivel: 2.3, variancia: 14 };
 
-/** Quanto o nível dado à mão costuma falhar. É o travão: com poucos jogos, os níveis quase não saem dele. */
-const ERRO_INICIAL = 1.5;
+/** Quanto o nível inicial, do formulário ou dado à mão, costuma falhar. É o travão: com poucos jogos, os níveis quase não saem dele. */
+const ERRO_INICIAL = 1;
 
 /**
  * Níveis atuais, calculados a partir de todos os jogos ao mesmo tempo. Nunca se guardam.

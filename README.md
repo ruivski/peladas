@@ -20,7 +20,7 @@ O porquê de cada escolha, com as alternativas, está em [DECISOES.md](DECISOES.
 
 ## Níveis
 
-As equipas equilibram-se por um nível de 1 a 10, ajustado pela diferença de golos entre equipas com uma regressão ridge. Em simulação, sem níveis dados à mão, a correlação com o nível verdadeiro ao fim de 20 peladas é de 0,68, contra 0,57 do Elo que havia antes. Falta validar com peladas reais. Repete-se com `npm run simular`.
+As equipas equilibram-se por um nível de 1 a 10, ajustado pela diferença de golos entre equipas com uma regressão ridge. Em simulação, sem níveis dados à mão, a correlação com o nível verdadeiro ao fim de 20 peladas é de 0,66, contra 0,57 do Elo que havia antes. Falta validar com peladas reais. Repete-se com `npm run simular`.
 
 ## Correr
 

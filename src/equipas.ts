@@ -4,7 +4,8 @@ export function numeroDeEquipas(jogadores: number): number {
 }
 
 const TENTATIVAS = 4000;
-const NIVEL_ALTO = 8.5;
+/** Com folga: os melhores começam perto de 8 com as notas do formulário, e um jogo perdido baixa-os um pouco. */
+const NIVEL_ALTO = 7.5;
 
 /**
  * Divide os jogadores em equipas equilibradas: experimenta muitas divisões ao acaso e fica com a melhor.
