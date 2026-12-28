@@ -1,10 +1,11 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  colarLista, comecarPelada, ESTADO_INICIAL, escolherEquipas, guardarPelada, mudarLimites, tirarNome, trocarAntes, type Estado,
+  apagarPelada, colarLista, comecarPelada, ESTADO_INICIAL, escolherEquipas, guardarPelada, mudarLimites, tirarNome, trocarAntes, type Estado,
 } from '../src/estado.ts';
 import { LIMITES_NORMAIS } from '../src/jogo.ts';
 import { acabarJogo, apitar, golo } from '../src/pelada.ts';
+import { tabelaDeJogadores } from '../src/tabela.ts';
 import { sorteioCom } from './ajuda.ts';
 
 const sorteio = sorteioCom(1);
@@ -73,6 +74,15 @@ describe('Guardar a pelada', () => {
   test('começar com uma pelada a decorrer não a apaga', () => {
     const e = aJogar(10);
     assert.equal(comecarPelada(e), e);
+  });
+
+  test('apagar uma pelada tira só essa, e a tabela deixa de a contar', () => {
+    const primeira = guardarPelada(aJogar(10), 5000);
+    const duas = guardarPelada({ ...aJogar(10), historico: primeira.historico }, 9000);
+    const depois = apagarPelada(duas, 5000);
+    assert.deepEqual(depois.historico.map((p) => p.quando), [9000]);
+    const peladas = (e: Estado) => tabelaDeJogadores(e.historico, { coluna: 'peladas', crescente: false })[0]?.peladas;
+    assert.deepEqual([peladas(duas), peladas(depois)], [2, 1]);
   });
 
   test('sobrevive a ser guardado como texto', () => {

@@ -79,6 +79,11 @@ export function guardarPelada(estado: Estado, agora: number): Estado {
   return { ...limpo, historico: [...estado.historico, pelada] };
 }
 
+/** Tira uma pelada do histórico. A tabela e os níveis acertam-se sozinhos, porque se calculam a partir dos jogos. */
+export function apagarPelada(estado: Estado, quando: number): Estado {
+  return { ...estado, historico: estado.historico.filter((pelada) => pelada.quando !== quando) };
+}
+
 function comNomes(estado: Estado, nomes: readonly string[], sorteio: () => number): Estado {
   const novo = { ...estado, nomes };
   const quantas = numeroDeEquipas(nomes.length);

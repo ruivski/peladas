@@ -28,7 +28,7 @@ export function App() {
     <>
       {!guardado && <p className="erro" role="alert">O telemóvel não está a deixar guardar. Se fechares a app, perdes o que fizeste agora.</p>}
       {aba === 'tabela' && <Tabela estado={estado} />}
-      {aba === 'historico' && <Historico historico={estado.historico} />}
+      {aba === 'historico' && <Historico historico={estado.historico} mudar={mudar} />}
       {/* O jogo fica sempre montado, para o relógio e o apito continuarem enquanto se vê outro separador. */}
       {estado.pelada !== null
         ? <Jogar pelada={estado.pelada} mudar={mudar} visivel={aba === 'pelada'} aoTerminar={(ficouGuardada) => setAba(ficouGuardada ? 'historico' : 'pelada')} />

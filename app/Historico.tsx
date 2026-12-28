@@ -1,23 +1,37 @@
-import type { PeladaGuardada } from '../src/estado.ts';
+import { useState } from 'react';
+import { apagarPelada, type PeladaGuardada } from '../src/estado.ts';
 import type { Golo } from '../src/jogo.ts';
 import { resultado } from '../src/jogo.ts';
 import type { JogoFeito } from '../src/pelada.ts';
 import { classificacao, vencedor } from '../src/tabela.ts';
+import type { Mudar } from './App.tsx';
 import { Classificacao } from './Classificacao.tsx';
 import { corDa, nomeDa } from './cores.ts';
+import { Folha } from './Folha.tsx';
 
 /** As peladas que já acabaram, da mais recente para a mais antiga. A última vem aberta. */
-export function Historico({ historico }: { historico: readonly PeladaGuardada[] }) {
+export function Historico({ historico, mudar }: { historico: readonly PeladaGuardada[]; mudar: Mudar }) {
+  const [aApagar, setAApagar] = useState<PeladaGuardada | null>(null);
   return (
     <main className="pagina">
       <h1>Peladas anteriores</h1>
       {historico.length === 0 && <p>Quando terminares uma pelada, ela fica aqui.</p>}
-      {historico.map((pelada, i) => <Pelada key={pelada.quando} pelada={pelada} aberta={i === historico.length - 1} />).reverse()}
+      {historico.map((pelada, i) => (
+        <Pelada key={pelada.quando} pelada={pelada} aberta={i === historico.length - 1} aoApagar={() => setAApagar(pelada)} />
+      )).reverse()}
+      {aApagar !== null && (
+        <Folha titulo="Apagar esta pelada?" fechar="Não apagar" aoFechar={() => setAApagar(null)}>
+          <p>A de {dia(aApagar.quando)} sai do histórico e da tabela. Não dá para voltar atrás.</p>
+          <button className="cheio" onClick={() => { mudar((e) => apagarPelada(e, aApagar.quando)); setAApagar(null); }}>Apagar pelada</button>
+        </Folha>
+      )}
     </main>
   );
 }
 
-function Pelada({ pelada: { quando, equipas, jogos }, aberta }: { pelada: PeladaGuardada; aberta: boolean }) {
+function Pelada({ pelada: { quando, equipas, jogos }, aberta, aoApagar }: {
+  pelada: PeladaGuardada; aberta: boolean; aoApagar: () => void;
+}) {
   const linhas = classificacao(jogos, equipas);
   const primeira = vencedor(linhas);
   return (
@@ -33,6 +47,7 @@ function Pelada({ pelada: { quando, equipas, jogos }, aberta }: { pelada: Pelada
       ))}
       <h2>{jogos.length === 1 ? 'Jogo' : 'Jogos'}</h2>
       <ol className="jogos">{jogos.map((jogo, i) => <Jogo key={i} jogo={jogo} />)}</ol>
+      <button className="contorno apagar" onClick={aoApagar}>Apagar esta pelada</button>
     </details>
   );
 }
