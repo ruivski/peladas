@@ -2,9 +2,10 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIMITES_NORMAIS, resultado, tempoJogado, type Lado } from '../src/jogo.ts';
 import {
-  acabarJogo, alterarResultado, anular, apitar, golo, jogosFeitos, mudarQuemComeca, novaPelada, pausar,
-  proximoJogo, quemSaiDoJogo, trocarJogadores, verTempo, type Pelada,
+  acabarJogo, alterarResultado, anular, apitar, golo, foiAutogolo, jogosFeitos, mudarQuemComeca, novaPelada, pausar,
+  proximoJogo, quemMarcou, quemSaiDoJogo, trocarJogadores, verTempo, type Pelada,
 } from '../src/pelada.ts';
+import { golos, lados } from './ajuda.ts';
 
 const TRES = [['Ana', 'Beto'], ['Caio', 'Duda'], ['Edu', 'Flor']];
 const DUAS = TRES.slice(0, 2);
@@ -72,7 +73,7 @@ describe('Golo de ouro', () => {
     assert.equal(quemSaiDoJogo(p), 0);
     assert.deepEqual(resultado(p.jogo), { a: 1, b: 1 });
     const [feito] = proximoJogo(p).feitos;
-    assert.deepEqual([feito?.golos, feito?.ouro], [['a', 'b'], 'b']);
+    assert.deepEqual([lados(feito!), feito?.ouro?.lado], [['a', 'b'], 'b']);
   });
 
   test('só há um golo de ouro', () => {
@@ -81,14 +82,48 @@ describe('Golo de ouro', () => {
   });
 
   test('se afinal não havia empate, o golo de ouro deixa de contar', () => {
-    const p = alterarResultado(golo(empatado(), 'b', seg(400)), ['a', 'b', 'a']);
+    const p = alterarResultado(golo(empatado(), 'b', seg(400)), golos('a', 'b', 'a'));
     assert.equal(p.ouro, null);
     assert.equal(quemSaiDoJogo(p), 1);
-    assert.equal(quemSaiDoJogo(alterarResultado(p, ['a', 'b'])), 'golo-de-ouro');
+    assert.equal(quemSaiDoJogo(alterarResultado(p, golos('a', 'b'))), 'golo-de-ouro');
   });
 
   test('se continua empate, o golo de ouro mantém-se', () => {
-    assert.equal(quemSaiDoJogo(alterarResultado(golo(empatado(), 'b', seg(400)), [])), 0);
+    assert.equal(quemSaiDoJogo(alterarResultado(golo(empatado(), 'b', seg(400)), golos())), 0);
+  });
+});
+
+describe('Quem marcou', () => {
+  const comGolo = () => golo(apitar(novaPelada(TRES, LIMITES_NORMAIS), 0), 'a', seg(10));
+
+  test('fica no último golo, e "não sei" deixa-o sem marcador', () => {
+    const p = quemMarcou(golo(quemMarcou(comGolo(), 'Ana'), 'b', seg(20)), 'Caio');
+    assert.deepEqual(p.jogo.golos.map((g) => g.marcador), ['Ana', 'Caio']);
+    assert.equal(quemMarcou(p, null).jogo.golos[1]?.marcador, null);
+    assert.equal(p.jogo.fase, 'a-jogar');
+  });
+
+  test('autogolo conta para a equipa que o ganhou, sem marcador', () => {
+    const p = foiAutogolo(comGolo());
+    assert.deepEqual(p.jogo.golos, [{ lado: 'a', marcador: null, autogolo: true }]);
+    assert.deepEqual(resultado(p.jogo), { a: 1, b: 0 });
+    assert.equal(quemMarcou(p, 'Ana').jogo.golos[0]?.autogolo, false);
+  });
+
+  test('no golo de ouro fica no de ouro, e não no último do jogo', () => {
+    const empate = verTempo(golo(comGolo(), 'b', seg(20)), seg(FIM));
+    const p = quemMarcou(golo(empate, 'b', seg(400)), 'Duda');
+    assert.deepEqual([p.jogo.golos[1]?.marcador, p.ouro?.marcador], [null, 'Duda']);
+  });
+
+  test('anular tira o golo e o marcador de uma vez, e guarda o marcador do anterior', () => {
+    const p = anular(quemMarcou(golo(quemMarcou(comGolo(), 'Ana'), 'a', seg(20)), 'Beto'), seg(30));
+    assert.deepEqual(p.jogo.golos.map((g) => g.marcador), ['Ana']);
+  });
+
+  test('sem golos, nada muda', () => {
+    const p = apitar(novaPelada(TRES, LIMITES_NORMAIS), 0);
+    assert.equal(quemMarcou(p, 'Ana'), p);
   });
 });
 
@@ -110,7 +145,7 @@ describe('Pausa e anular', () => {
   test('anular um golo depois de uma pausa não conta a pausa como tempo jogado', () => {
     let p = golo(aJogar(), 'a', seg(60));
     p = anular(pausar(p, seg(70)), seg(250));
-    assert.deepEqual(p.jogo.golos, []);
+    assert.deepEqual(lados(p.jogo), []);
     assert.equal(tempoJogado(p.jogo, seg(250)), seg(70));
   });
 
@@ -122,7 +157,7 @@ describe('Pausa e anular', () => {
   test('"foi engano" com o tempo esgotado tira o golo, e o jogo continua acabado', () => {
     let p = verTempo(golo(aJogar(), 'a', seg(298)), seg(301));
     p = anular(p, seg(302));
-    assert.deepEqual(p.jogo.golos, []);
+    assert.deepEqual(lados(p.jogo), []);
     assert.equal(p.jogo.acabouPor, 'tempo');
     assert.equal(quemSaiDoJogo(p), 'golo-de-ouro');
   });
@@ -137,7 +172,7 @@ describe('Pausa e anular', () => {
   test('anular "Acabar jogo agora" volta ao jogo', () => {
     const p = anular(acabarJogo(golo(aJogar(), 'a', seg(60)), seg(100)), seg(110));
     assert.equal(p.jogo.fase, 'a-jogar');
-    assert.deepEqual(p.jogo.golos, ['a']);
+    assert.deepEqual(lados(p.jogo), ['a']);
     const tarde = acabarJogo(aJogar(), seg(FIM + 5));
     assert.equal(tarde.jogo.acabouPor, 'tempo', 'o tempo já o tinha acabado');
     assert.equal(tarde.anteriores.length, 0);
@@ -152,19 +187,19 @@ describe('Pausa e anular', () => {
     const fim = jogar(novaPelada(TRES, LIMITES_NORMAIS), 0, 'a');
     const p = anular(proximoJogo(fim), seg(400));
     assert.deepEqual(p, fim);
-    assert.equal(quemSaiDoJogo(alterarResultado(p, ['b'])), 0);
+    assert.equal(quemSaiDoJogo(alterarResultado(p, golos('b'))), 0);
   });
 
   test('anular uma alteração repõe os golos, mas não dá tempo a mais ao jogo que tinha continuado', () => {
     const doisZero = golo(golo(aJogar(), 'a', seg(60)), 'a', seg(120));
-    const reaberto = apitar(alterarResultado(doisZero, ['a']), seg(200));
+    const reaberto = apitar(alterarResultado(doisZero, golos('a')), seg(200));
     const aMeio = anular(reaberto, seg(230));
-    assert.deepEqual(aMeio.jogo.golos, ['a', 'a']);
+    assert.deepEqual(lados(aMeio.jogo), ['a', 'a']);
     assert.equal(aMeio.jogo.fase, 'acabado');
     assert.equal(tempoJogado(aMeio.jogo, seg(999)), seg(150));
     const noFim = anular(verTempo(reaberto, seg(1000)), seg(1001));
     assert.equal(tempoJogado(noFim.jogo, seg(1001)), seg(FIM));
-    assert.equal(alterarResultado(noFim, ['a']).jogo.fase, 'acabado');
+    assert.equal(alterarResultado(noFim, golos('a')).jogo.fase, 'acabado');
   });
 
   test('sem nada para anular, nada muda, e guarda no máximo 12 passos', () => {
@@ -201,12 +236,12 @@ describe('Trocar jogadores', () => {
     const fim = jogar(novaPelada(TRES, LIMITES_NORMAIS), 0, 'a');
     const voltou = anular(troca(proximoJogo(fim)), seg(400));
     assert.deepEqual(voltou.jogadores?.a, ['Ana', 'Beto']);
-    assert.deepEqual(alterarResultado(troca(fim), ['b']).jogadores?.a, ['Ana', 'Beto']);
+    assert.deepEqual(alterarResultado(troca(fim), golos('b')).jogadores?.a, ['Ana', 'Beto']);
   });
 
   test('se o jogo continuar depois de alterado, as trocas a meio contam', () => {
     const fim = jogar(novaPelada(TRES, LIMITES_NORMAIS), 0, 'a', 'a');
-    const p = troca(apitar(alterarResultado(fim, ['a']), seg(400)));
+    const p = troca(apitar(alterarResultado(fim, golos('a')), seg(400)));
     assert.deepEqual(verTempo(p, seg(1000)).jogadores?.a, ['Flor', 'Beto']);
   });
 
@@ -239,7 +274,7 @@ describe('Duas equipas', () => {
     p = acabarJogo(p, seg(3600));
     assert.equal(proximoJogo(p), p);
     const [feito] = jogosFeitos(p);
-    assert.deepEqual([feito?.golos, feito?.corrido], [['a', 'b', 'a'], true]);
+    assert.deepEqual([lados(feito!), feito?.corrido], [['a', 'b', 'a'], true]);
   });
 });
 

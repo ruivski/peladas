@@ -1,5 +1,5 @@
 import * as jogos from './jogo.ts';
-import type { Jogo, Lado, Limites } from './jogo.ts';
+import type { Golo, Jogo, Lado, Limites } from './jogo.ts';
 import { quemSai } from './quemSai.ts';
 
 export type Equipas = readonly (readonly string[])[];
@@ -8,9 +8,9 @@ export type Equipas = readonly (readonly string[])[];
 export type JogoFeito = {
   a: number;
   b: number;
-  golos: readonly Lado[];
-  /** Quem marcou o golo de ouro, se houve. Não entra no resultado. */
-  ouro: Lado | null;
+  golos: readonly Golo[];
+  /** O golo de ouro, se houve. Não entra no resultado. */
+  ouro: Golo | null;
   /** Quem jogou, tal como estava quando o jogo acabou. */
   jogadores: Record<Lado, readonly string[]>;
   corrido: boolean;
@@ -19,7 +19,7 @@ export type JogoFeito = {
 /** A parte da pelada que o "Anular" repõe. */
 type Momento = {
   jogo: Jogo;
-  ouro: Lado | null;
+  ouro: Golo | null;
   /** Fica fechado quando o jogo acaba, para as trocas seguintes não mudarem quem o jogou. */
   jogadores: JogoFeito['jogadores'] | null;
   /** Equipas à espera, por ordem de entrada. */
@@ -71,8 +71,18 @@ export function verTempo(p: Pelada, agora: number): Pelada {
 
 /** Golo durante o jogo, ou golo de ouro se for isso que se espera. */
 export function golo(p: Pelada, lado: Lado, agora: number): Pelada {
-  if (quemSaiDoJogo(p) === 'golo-de-ouro') return { ...p, ouro: lado, anteriores: guardar(p) };
+  if (quemSaiDoJogo(p) === 'golo-de-ouro') return { ...p, ouro: jogos.golo(lado), anteriores: guardar(p) };
   return comJogo(p, jogos.marcar(p.jogo, lado, agora, p.limites), guardar(p));
+}
+
+/** Diz quem marcou o último golo. `null` se ninguém sabe. Anular o golo anula isto também. */
+export function quemMarcou(p: Pelada, marcador: string | null): Pelada {
+  return comUltimoGolo(p, { marcador, autogolo: false });
+}
+
+/** O último golo foi autogolo: conta para a equipa, mas para ninguém na lista de marcadores. */
+export function foiAutogolo(p: Pelada): Pelada {
+  return comUltimoGolo(p, { marcador: null, autogolo: true });
 }
 
 export function acabarJogo(p: Pelada, agora: number): Pelada {
@@ -80,7 +90,7 @@ export function acabarJogo(p: Pelada, agora: number): Pelada {
   return comJogo(atual, jogos.terminar(atual.jogo, agora), guardar(atual));
 }
 
-export function alterarResultado(p: Pelada, golos: readonly Lado[]): Pelada {
+export function alterarResultado(p: Pelada, golos: readonly Golo[]): Pelada {
   return comJogo(p, jogos.alterarResultado(p.jogo, golos, p.limites), guardar(p));
 }
 
@@ -92,7 +102,7 @@ export function quemSaiDoJogo(p: Pelada): number | 'golo-de-ouro' | null {
   return quemSai(
     { equipa: a, golos: golos.a, entrouApos: p.entrouApos[a]! },
     { equipa: b, golos: golos.b, entrouApos: p.entrouApos[b]! },
-    p.ouro === null ? null : p.jogo[p.ouro],
+    p.ouro === null ? null : p.jogo[p.ouro.lado],
   );
 }
 
@@ -152,6 +162,13 @@ export function trocarJogadores(p: Pelada, um: Lugar, outro: Lugar): Pelada {
     return equipa;
   });
   return { ...p, equipas };
+}
+
+function comUltimoGolo(p: Pelada, quem: Pick<Golo, 'marcador' | 'autogolo'>): Pelada {
+  if (p.ouro !== null) return { ...p, ouro: { ...p.ouro, ...quem } };
+  const ultimo = p.jogo.golos.at(-1);
+  if (ultimo === undefined) return p;
+  return { ...p, jogo: { ...p.jogo, golos: p.jogo.golos.with(-1, { ...ultimo, ...quem }) } };
 }
 
 /** Põe o jogo novo na pelada e acerta o que depende de ele ter acabado. */
