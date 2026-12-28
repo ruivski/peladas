@@ -15,22 +15,30 @@ export function Niveis({ estado, mudar, aoFechar }: { estado: Estado; mudar: Mud
   const { inicial, atual } = niveisDe(estado);
 
   const ler = async (ficheiro: File) => {
+    // A mensagem aparece no topo, e o botão pode estar no fundo.
+    document.querySelector('dialog[open]')?.scrollTo(0, 0);
     const respostas = lerRespostas(await ficheiro.text());
     if (respostas === null) return setAviso('Não encontrei notas de 1 a 5 nesse ficheiro. Tem de ser o .csv das respostas, já fora do .zip.');
     mudar((e) => usarRespostas(e, respostas.jogadores));
     setAviso(`Li ${respostas.pessoas} ${respostas.pessoas === 1 ? 'resposta' : 'respostas'} sobre ${respostas.jogadores.length} jogadores.`);
   };
 
+  // Lê-se uma vez. Depois fica só uma ligação no fundo, para o caso de chegarem mais respostas.
+  const jaTem = Object.keys(estado.iniciais).length > 0;
+  const botao = (
+    <label className={jaTem ? 'botao discreto' : 'botao contorno'}>Ler respostas do formulário
+      <input type="file" onChange={(e) => {
+        const ficheiro = e.target.files?.[0];
+        e.target.value = '';
+        if (ficheiro) void ler(ficheiro);
+      }} />
+    </label>
+  );
+
   return (
     <Folha titulo="Níveis, só para ti" fechar="Pronto" aoFechar={aoFechar}>
       <p className="ajuda">É com isto que a app equilibra as equipas. Escolhes o nível em que cada um começa, de 1 a 10, e os resultados fazem o resto. Não aparece no que se copia nem na cópia de segurança.</p>
-      <label className="contorno botao">Ler respostas do formulário
-        <input type="file" onChange={(e) => {
-          const ficheiro = e.target.files?.[0];
-          e.target.value = '';
-          if (ficheiro) void ler(ficheiro);
-        }} />
-      </label>
+      {!jaTem && botao}
       <p className="aviso" aria-live="polite">{aviso}</p>
       <ul className="nomes niveis">
         {conhecidos(estado).map((nome) => {
@@ -48,6 +56,7 @@ export function Niveis({ estado, mudar, aoFechar }: { estado: Estado; mudar: Mud
           );
         })}
       </ul>
+      {jaTem && botao}
     </Folha>
   );
 }

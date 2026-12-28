@@ -52,6 +52,7 @@ input::placeholder { color: #c9dde5; opacity: 1; }
 .chegou .escolha button { padding: 6px 4px; font-size: .95rem; }
 .chegou .escolha [aria-pressed='true'] { background: var(--colete); }
 .botao { display: grid; place-items: center; min-height: 48px; border-radius: 8px; text-align: center; cursor: pointer; }
+.discreto { text-decoration: underline; font-size: .9rem; }
 .botao:focus-within { outline: 3px solid var(--amarelo); outline-offset: 2px; }
 .botao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .largo { width: 100%; margin-top: 8px; }
