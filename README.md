@@ -1,6 +1,6 @@
-# Pelada
+# Peladas
 
-App de telemóvel para organizar peladas de futsal entre amigos: https://ruivski.github.io/pelada
+App de telemóvel para organizar peladas de futsal entre amigos: https://ruivski.github.io/peladas
 
 Cola-se a lista do WhatsApp e a app faz equipas equilibradas, conta o tempo, regista os golos, diz que equipa sai e quem ganhou no fim. Foi feita para se usar com uma mão, à beira do campo, e funciona sem rede.
 
