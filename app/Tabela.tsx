@@ -1,19 +1,24 @@
 import { useState } from 'react';
-import type { Estado } from '../src/estado.ts';
+import { comNomesCertos } from '../src/alcunhas.ts';
+import { historicoCerto, type Estado } from '../src/estado.ts';
 import { jogosComOAtual, jogosFeitos } from '../src/pelada.ts';
 import { tabelaDeJogadores, type Coluna, type Ordem } from '../src/tabela.ts';
+import type { Mudar } from './App.tsx';
 import { Classificacao } from './Classificacao.tsx';
+import { JuntarNomes } from './JuntarNomes.tsx';
 
 const COLUNAS: readonly { coluna: Coluna; titulo: string }[] = [
   { coluna: 'vitorias', titulo: 'Vitórias' }, { coluna: 'peladas', titulo: 'Peladas' }, { coluna: 'golos', titulo: 'Golos' },
 ];
 
-export function Tabela({ estado }: { estado: Estado }) {
+export function Tabela({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
   const [ordem, setOrdem] = useState<Ordem>({ coluna: 'vitorias', crescente: false });
-  const { pelada, historico } = estado;
+  const [aJuntar, setAJuntar] = useState(false);
+  const { pelada } = estado;
+  const historico = historicoCerto(estado);
   const aDecorrer = pelada && { equipas: pelada.equipas.length, jogos: jogosComOAtual(pelada), terminada: false };
   const acabados = pelada === null ? [] : jogosFeitos(pelada);
-  const linhas = tabelaDeJogadores(aDecorrer ? [...historico, aDecorrer] : historico, ordem);
+  const linhas = tabelaDeJogadores(aDecorrer ? [...historico, comNomesCertos(aDecorrer, estado.alcunhas)] : historico, ordem);
   // Tocar na coluna que já ordena inverte-a; noutra, começa pelos que têm mais.
   const ordenarPor = (coluna: Coluna) => setOrdem({ coluna, crescente: ordem.coluna === coluna && !ordem.crescente });
   return (
@@ -45,6 +50,8 @@ export function Tabela({ estado }: { estado: Estado }) {
             </tbody>
           </table>
           <p className="ajuda">Uma vitória é uma pelada ganha. Toca no título de uma coluna para ordenar.</p>
+          <button className="contorno" onClick={() => setAJuntar(true)}>Juntar nomes da mesma pessoa</button>
+          {aJuntar && <JuntarNomes estado={estado} nomes={linhas.map((l) => l.nome)} mudar={mudar} aoFechar={() => setAJuntar(false)} />}
         </>}
       </section>
     </main>

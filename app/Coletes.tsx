@@ -3,8 +3,8 @@ import type { Lugar } from '../src/pelada.ts';
 import { corDa, nomeDa } from './cores.ts';
 
 /** As equipas, com os jogadores tocáveis: dois toques em equipas diferentes trocam-nos. */
-export function Coletes({ equipas, aoTrocar }: {
-  equipas: readonly (readonly string[])[]; aoTrocar: (um: Lugar, outro: Lugar) => void;
+export function Coletes({ equipas, aoTrocar, aoSair }: {
+  equipas: readonly (readonly string[])[]; aoTrocar: (um: Lugar, outro: Lugar) => void; aoSair?: (lugar: Lugar) => void;
 }) {
   const [escolhido, setEscolhido] = useState<Lugar | null>(null);
   const tocar = (lugar: Lugar) => {
@@ -32,6 +32,9 @@ export function Coletes({ equipas, aoTrocar }: {
       <p className="ajuda" aria-live="polite">
         {nome ? `Com quem trocas ${nome}? Toca em alguém de outra equipa.` : 'Para trocar dois jogadores, toca num e depois no outro.'}
       </p>
+      {aoSair && escolhido && nome && equipas[escolhido.equipa]!.length > 1 && (
+        <button className="contorno" onClick={() => { aoSair(escolhido); setEscolhido(null); }}>{nome} foi-se embora</button>
+      )}
     </>
   );
 }

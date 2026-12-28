@@ -20,7 +20,10 @@ export function ler(): Estado {
   if (texto === null) return ESTADO_INICIAL;
   try {
     const { versao, estado } = JSON.parse(texto);
-    if (versao === VERSAO) return { ...ESTADO_INICIAL, ...estado };
+    if (versao === VERSAO) {
+      // O que não existia quando isto foi guardado fica com o valor inicial.
+      return { ...ESTADO_INICIAL, ...estado, pelada: estado.pelada && { sairam: [], ...estado.pelada } };
+    }
   } catch {
     // Trata-se abaixo, como uma versão desconhecida.
   }
