@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
-import { ESPERA_NA_FOLHA, useEspera } from './toques.ts';
+import { ESPERA_NA_FOLHA, ignorarToquesAoFechar, useEspera } from './toques.ts';
 
 /**
  * Folha que sobe do fundo do ecrã, ao alcance do polegar. Fecha no botão, ao tocar fora, com Esc ou com o "voltar" do sistema.
@@ -15,7 +15,7 @@ export function Folha({ titulo, aoFechar, fechar = 'Voltar', presa = false, chil
     folha.showModal();
     // Senão, o browser escolhe o primeiro botão ou campo: ficava com um contorno, ou abria logo a lista.
     folha.focus();
-    return () => folha.close();
+    return () => { folha.close(); ignorarToquesAoFechar(); };
   }, []);
   const tocar = (e: MouseEvent) => {
     if (presa || e.target !== ref.current) return;
@@ -25,7 +25,12 @@ export function Folha({ titulo, aoFechar, fechar = 'Voltar', presa = false, chil
   };
   return (
     <dialog ref={ref} className="folha" tabIndex={-1} aria-label={titulo} onClickCapture={esperar} onClick={tocar}
-      onCancel={(e) => { e.preventDefault(); aoFechar(); }}>
+      onCancel={(e) => {
+        // Desistir de escolher um ficheiro também lança um "cancel", mas a folha é para ficar aberta.
+        if (e.target !== ref.current) return;
+        e.preventDefault();
+        aoFechar();
+      }}>
       <h2>{titulo}</h2>
       {children}
       <button className="contorno" onClick={aoFechar}>{fechar}</button>
