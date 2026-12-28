@@ -8,12 +8,21 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
     "test": "node --test \"test/**/*.test.ts\"",
-    "tipos": "tsc",
+    "tipos": "tsc && tsc -p app",
     "simular": "node simulacao/simular.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
-    "typescript": "^7.1.2"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

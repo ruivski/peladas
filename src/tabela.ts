@@ -56,25 +56,24 @@ export type PeladaJogada = { equipas: number; jogos: readonly JogoFeito[]; termi
 
 export type LinhaJogador = {
   nome: string;
-  jogos: number;
+  /** Peladas ganhas, e não jogos: numa pelada de 15 jogam-se muitos jogos, numa de 10 só um. */
   vitorias: number;
-  empates: number;
-  derrotas: number;
+  peladas: number;
   /** Inclui golos de ouro. Não inclui autogolos. */
   golos: number;
-  peladas: number;
-  peladasGanhas: number;
 };
 
-export type Ordem = 'peladasGanhas' | 'vitorias' | 'golos';
+export type Coluna = 'vitorias' | 'peladas' | 'golos';
+/** `crescente` põe primeiro quem tem menos. */
+export type Ordem = { coluna: Coluna; crescente: boolean };
 
-/** Tabela de jogadores de uma ou mais peladas. A que está a decorrer conta para tudo, menos para as peladas. */
+/** Tabela de jogadores de uma ou mais peladas. Da que está a decorrer só contam os golos. */
 export function tabelaDeJogadores(peladas: readonly PeladaJogada[], ordem: Ordem): LinhaJogador[] {
   const linhas = new Map<string, LinhaJogador>();
   const linhaDe = (nome: string): LinhaJogador => {
     const existente = linhas.get(chave(nome));
     if (existente !== undefined) return existente;
-    const nova = { nome, jogos: 0, vitorias: 0, empates: 0, derrotas: 0, golos: 0, peladas: 0, peladasGanhas: 0 };
+    const nova = { nome, vitorias: 0, peladas: 0, golos: 0 };
     linhas.set(chave(nome), nova);
     return nova;
   };
@@ -82,31 +81,24 @@ export function tabelaDeJogadores(peladas: readonly PeladaJogada[], ordem: Ordem
   for (const { equipas, jogos, terminada } of peladas) {
     const presentes = new Set<LinhaJogador>();
     for (const jogo of jogos) {
-      for (const lado of ['a', 'b'] as const) {
-        const { marcados, sofridos } = golosDoLado(jogo, lado);
-        for (const nome of jogo.jogadores[lado]) {
-          const linha = linhaDe(nome);
-          presentes.add(linha);
-          linha.jogos++;
-          linha[desfecho(marcados, sofridos)]++;
-        }
-      }
+      for (const nome of [...jogo.jogadores.a, ...jogo.jogadores.b]) presentes.add(linhaDe(nome));
       for (const golo of jogo.ouro === null ? jogo.golos : [...jogo.golos, jogo.ouro]) {
         if (golo.marcador !== null) linhaDe(golo.marcador).golos++;
       }
     }
     if (!terminada) continue;
     for (const linha of presentes) linha.peladas++;
-    for (const nome of vencedor(classificacao(jogos, equipas))?.plantel ?? []) linhaDe(nome).peladasGanhas++;
+    for (const nome of vencedor(classificacao(jogos, equipas))?.plantel ?? []) linhaDe(nome).vitorias++;
   }
   return [...linhas.values()].sort((x, y) => compararJogadores(x, y, ordem));
 }
 
-/** Pela coluna escolhida. Em caso de empate: menos peladas para as mesmas ganhas, mais vitórias por jogo, mais golos, nome. */
+/** Pela coluna escolhida. O desempate é sempre o mesmo, para cima ou para baixo: mais vitórias, menos peladas jogadas, mais golos, nome. */
 function compararJogadores(x: LinhaJogador, y: LinhaJogador, ordem: Ordem): number {
-  return y[ordem] - x[ordem]
-    || (ordem === 'peladasGanhas' ? x.peladas - y.peladas : 0)
-    || y.vitorias / (y.jogos || 1) - x.vitorias / (x.jogos || 1)
+  const { coluna, crescente } = ordem;
+  return (crescente ? x[coluna] - y[coluna] : y[coluna] - x[coluna])
+    || y.vitorias - x.vitorias
+    || x.peladas - y.peladas
     || y.golos - x.golos
     || x.nome.localeCompare(y.nome, 'pt');
 }

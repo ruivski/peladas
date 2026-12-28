@@ -71,6 +71,17 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **Sem limite para goleadas:** experimentou-se, e não mudava nada que se visse.
 - **Limites:** o ganho é modesto e, só com peladas de 15, quase nulo. Os golos da simulação são gerados com regras parecidas com as que o sistema novo assume, o que o favorece. Os valores `golosPorNivel` e `variancia` são estimativas, a acertar com peladas reais.
 
+### Os ecrãs
+
+- **React com Vite.** A lógica já recebia o estado e uma ação e devolvia um estado novo, que é o que o React desenha. Alternativa: sem biblioteca, muito mais leve (3 KB contra 71 KB na experiência que fiz), mas com o ecrã atualizado à mão, que na referência obrigou a remendos.
+- **O golo marca-se tocando em quem o marcou.** Um toque em vez de dois. Alternativas: duas zonas grandes com as cores das equipas (difícil falhar, mas dois toques) e uma lista de jogos com dois botões. Autogolos e golos sem marcador ficam em "Outro golo".
+- **Três separadores (jogo, tabela e peladas anteriores), em vez de um ecrã por passo.** A lista e as equipas estão juntas, e o fim do jogo aparece por cima do campo.
+- **Vitórias são peladas ganhas, não jogos.** A pelada de 15 é como um campeonato: ganha quem estiver na equipa com mais pontos no fim. Contar jogos favorecia quem vai às de 15, onde se jogam muitos.
+- **A tabela ordena-se ao tocar no título da coluna**, para cima ou para baixo. Substitui os dois botões que havia por cima dela.
+- **Toques protegidos:** dois golos em menos de 0,8 segundos contam como um, e sempre que os botões mudam de sítio os toques esperam 0,6 segundos. Sem isso, dois toques seguidos em "Terminar pelada" passavam por cima da confirmação.
+- **O estado inteiro guarda-se no telemóvel a cada mudança** (`localStorage`, em `app/guardar.ts`). Chega até haver base de dados. Se a app estiver aberta em duas janelas, vale o que foi guardado por último.
+- **`src/` não conhece o browser.** Os tipos do ecrã só existem em `app/`, por isso usar o DOM na lógica dá erro de tipos.
+
 ## Por decidir
 
 - Onde guardar os dados: serviço pronto (tipo Supabase, mais rápido) ou API própria em Java com PostgreSQL (mais trabalho, mostra mais num CV).

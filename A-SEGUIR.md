@@ -1,8 +1,8 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** começar a fase 2. Escolher com que se fazem os ecrãs (2 opções e uma recomendação) e pôr o primeiro a funcionar: colar a lista e ver os nomes.
+**Próximo passo (cerca de 30 minutos):** correr `npm run dev`, fazer uma pelada a fingir e apontar o que mudavas. Depois, pôr a app online para a experimentar no telemóvel.
 
-Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos).
+Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erros de tipos), `npm run simular` (níveis).
 
 ## Fase 1, passo a passo (acabada)
 
@@ -15,18 +15,16 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 - [x] 4. Níveis: primeiro iguais aos da referência, depois pela diferença de golos.
 - [x] 5. Lista do WhatsApp e equipas equilibradas.
 
-## Para a fase 2 (ecrãs)
+## Fase 2 (ecrãs)
 
-- Botão "Alterar resultado" no ecrã de fim e no do golo de ouro: juntar ou tirar golos e, ao juntar, perguntar quem marcou.
-- Escolher 2 ou 3 equipas e, com 2, pôr limite. Dar o nível de cada um, de meio em meio.
-- Botão para ligar e desligar o ajuste dos níveis pelos resultados: desligado, é calcular os níveis sem jogos.
-- Guardar a data de cada pelada.
-- Textos para copiar para o grupo, iguais aos de agora e sem níveis.
-- Pedir confirmação quando "Anular" volta ao jogo anterior e o novo já começou ou acabou, porque esse jogo perde-se.
-
-## Erros da referência
-
-Os quatro que encontrámos estão corrigidos na lógica nova. Falta ligá-la aos ecrãs, na fase 2.
+- [x] Colar a lista, fazer equipas, trocar, escolher limites.
+- [x] Jogo com golos, pausa, anular, golo de ouro, alterar resultado e terminar.
+- [x] Tabela, e tudo guardado no telemóvel.
+- [ ] Textos para copiar para o grupo, iguais aos da referência e sem níveis.
+- [x] Ver e apagar peladas anteriores.
+- [ ] Pôr online, instalar no telemóvel e usar sem rede.
+- [ ] Níveis à mão, de meio em meio, e um botão para ligar e desligar o ajuste pelos resultados. Até lá, todos começam em 5.
+- [ ] Níveis iniciais por formulário: importar as respostas do Google Forms. Sem se avaliar a si próprio, com "nunca joguei com ele" e com poucas respostas a valerem menos. Rever então o travão em `src/niveis.ts`.
 
 ## Fases
 
