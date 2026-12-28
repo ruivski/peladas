@@ -9,9 +9,15 @@
 
 A app escolhe sozinha, mas dá sempre para trocar o número de equipas e, com duas, pôr limite. Mais de 12 jogadores dá 3 equipas.
 
-Limite conhecido: com 13 ou 14 há equipas de 4 contra 5, e a média não compensa um jogador a menos.
+Com 13 ou 14 há equipas de 4. Quando uma joga, a equipa de fora empresta alguém para a baliza, por isso jogam sempre 5 contra 5. O jogo não conta para quem foi emprestado, nem na tabela nem nos níveis.
 
 Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." para os distinguir.
+
+## Lista do WhatsApp
+
+- Cola-se a lista final, por isso entram todos, também quem tem "?" (só com o nome). Se alguém afinal não for, tira-se à mão.
+- "10/12" são os certos e os possíveis. Nunca é um jogador, tal como "Total: 13".
+- Funciona com ou sem números à frente. Títulos, horas, emojis e vagas por preencher ignoram-se.
 
 ## A rodar (3 equipas)
 

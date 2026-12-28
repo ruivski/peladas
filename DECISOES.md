@@ -48,6 +48,9 @@ Limites: jogadores sem dias maus, e os resultados foram gerados com a mesma fór
 - **Quem jogou fica registado quando o jogo acaba**, e não quando se passa ao seguinte. Assim, trocar jogadores entre jogos não altera o jogo anterior.
 - **A classificação e a tabela calculam-se sempre a partir dos jogos**, nunca se guardam. Alternativa: ir somando totais, mais rápido, mas corrigir ou apagar um jogo obrigava a acertar tudo à mão. Com algumas centenas de jogos, a velocidade não é problema.
 - **Quem marcou guarda-se dentro do próprio golo**, em vez de numa lista à parte. Anular o golo leva também o marcador.
+- **Quem tem "?" na lista entra como os outros.** Alternativa: ficar em dúvida até alguém confirmar. Era mais um passo, sem necessidade, porque a lista só se cola quando já é a final.
+- **O sorteio das equipas entra como parâmetro.** Na app será sempre diferente; nos testes é repetível.
+- **O guarda-redes emprestado não fica registado** quando há equipas de 4. Alternativa: escolher na app quem foi à baliza em cada jogo, o que era mais um passo a meio da pelada, para um caso pouco comum. Mostra também que equilibrar pela média serve para 13 e 14.
 
 ## Por decidir
 
