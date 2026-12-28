@@ -8,7 +8,7 @@ import { Corrigir } from './Corrigir.tsx';
 import { corDa, nomeDa } from './cores.ts';
 import { Folha } from './Folha.tsx';
 import { MudarJogadores } from './MudarJogadores.tsx';
-import { apito, prepararSom, useEcraAceso } from './telemovel.ts';
+import { buzina, prepararSom, useEcraAceso } from './telemovel.ts';
 import { ESPERA, useEspera } from './toques.ts';
 
 type Aberta = { tipo: 'mais' | 'jogadores' | 'corrigir' | 'terminar' | 'voltar-atras' } | { tipo: 'outro-golo'; lado: Lado } | null;
@@ -50,7 +50,7 @@ export function Jogar({ estado, pelada: p, mudar, visivel, aoTerminar }: {
       setAberta((a) => (a?.tipo === 'mais' || a?.tipo === 'voltar-atras' ? null : a));
     }
     faseAnterior.current = jogo.fase;
-    if (acabouAgora && Date.now() - ultimoAnular.current > ESPERA) apito();
+    if (acabouAgora && Date.now() - ultimoAnular.current > ESPERA) buzina();
   }, [jogo.fase]);
 
   const esperar = useEspera([jogo.fase, ouro, pausado, p.feitos.length, aberta?.tipo].join());
@@ -84,7 +84,11 @@ export function Jogar({ estado, pelada: p, mudar, visivel, aoTerminar }: {
   const podeMarcar = jogo.fase === 'a-jogar' || ouro;
   const marcaram = [...jogo.golos, ...(p.ouro ? [p.ouro] : [])];
   return (
-    <main className="jogar" onClickCapture={(e) => { prepararSom(); esperar(e); }}>
+    <main className="jogar" onClickCapture={(e) => {
+      prepararSom();
+      // As folhas têm a sua própria espera, mais curta.
+      if (!(e.target as Element).closest('dialog')) esperar(e);
+    }}>
       <header>
         <div className="relogio">{relogio(p, agora)}</div>
         <div className="resultado" aria-live="polite" aria-label={`${nomeDa(jogo.a)} ${golos.a}, ${nomeDa(jogo.b)} ${golos.b}`}>
@@ -153,7 +157,7 @@ export function Jogar({ estado, pelada: p, mudar, visivel, aoTerminar }: {
           {jogo.fase === 'a-jogar' && p.limites !== null
             && <button className="contorno" onClick={() => { naPelada((atual) => regras.acabarJogo(atual, Date.now())); fechar(); }}>Acabar jogo agora</button>}
           <button className="contorno" onClick={() => setAberta({ tipo: 'jogadores' })}>Mudar jogadores</button>
-          <button className="cheio" onClick={() => setAberta({ tipo: 'terminar' })}>Terminar pelada</button>
+          <button className="contorno" onClick={() => setAberta({ tipo: 'terminar' })}>Terminar pelada</button>
         </Folha>
       )}
       {aberta?.tipo === 'jogadores' && <MudarJogadores estado={estado} pelada={p} mudar={mudar} aoFechar={fechar} />}
@@ -174,7 +178,7 @@ export function Jogar({ estado, pelada: p, mudar, visivel, aoTerminar }: {
             const instante = Date.now();
             mudar((e) => guardarPelada(e, instante));
             aoTerminar(regras.terminarPelada(p, instante).length > 0);
-          }}>Terminar pelada</button>
+          }}>Sim, terminar</button>
         </Folha>
       )}
     </main>
