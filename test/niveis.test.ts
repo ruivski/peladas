@@ -4,7 +4,7 @@ import { fazerEquipas } from '../src/equipas.ts';
 import type { Lado } from '../src/jogo.ts';
 import { calcularNiveis, esperado, passo, pesoDoJogo } from '../src/niveis.ts';
 import type { JogoFeito } from '../src/pelada.ts';
-import { golos } from './ajuda.ts';
+import { golos, sorteioCom } from './ajuda.ts';
 
 function jogo(a: string[], b: string[], golosA: number, golosB: number, corrido = false): JogoFeito {
   const lados: Lado[] = [...Array<Lado>(golosA).fill('a'), ...Array<Lado>(golosB).fill('b')];
@@ -104,7 +104,7 @@ describe('Níveis: recalculados do histórico', () => {
 
   test('serve para fazer as equipas: quem ganha sempre acaba separado', () => {
     const historico = Array.from({ length: 10 }, () => jogo(['Ana', 'Rui'], ['Eva', 'Zé'], 2, 0));
-    const equipas = fazerEquipas(['Ana', 'Rui', 'Eva', 'Zé'], 2, calcularNiveis(historico, {}), Math.random);
+    const equipas = fazerEquipas(['Ana', 'Rui', 'Eva', 'Zé'], 2, calcularNiveis(historico, {}), sorteioCom(1));
     assert.ok(equipas.every((e) => e.filter((n) => n === 'Ana' || n === 'Rui').length === 1));
   });
 });

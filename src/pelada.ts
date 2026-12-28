@@ -130,6 +130,11 @@ export function jogosFeitos(p: Pelada): readonly JogoFeito[] {
   return [...p.feitos, { a, b, golos, ouro: p.ouro, jogadores, corrido: p.limites === null }];
 }
 
+/** Os jogos que ficam no histórico ao terminar a pelada. No corrido, o jogo acaba aí e conta; nos outros, a meio não conta. */
+export function terminarPelada(p: Pelada, agora: number): readonly JogoFeito[] {
+  return jogosFeitos(p.limites === null ? acabarJogo(p, agora) : verTempo(p, agora));
+}
+
 /**
  * Desfaz a última coisa que alguém fez: golo, fim do jogo, alteração do resultado ou passagem ao seguinte.
  * O relógio não anda para trás, e as trocas de jogadores mantêm-se.

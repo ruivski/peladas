@@ -1,15 +1,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { desequilibrio, fazerEquipas, media, numeroDeEquipas } from '../src/equipas.ts';
+import { sorteioCom } from './ajuda.ts';
 
-/** Sorteio repetível: a mesma semente dá sempre a mesma sequência. */
-function sorteioCom(semente: number): () => number {
-  let s = semente;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-}
 const jogadores = (n: number) => Array.from({ length: n }, (_, i) => `J${i + 1}`);
 /** Níveis variados, de 1 a 10. */
 const nivelDe = (nome: string) => 1 + (Number(nome.slice(1)) * 7) % 19 / 2;
@@ -23,7 +16,7 @@ describe('Número de equipas', () => {
 
 describe('Equipas equilibradas', () => {
   test('todos jogam, cada um numa só equipa, e os tamanhos diferem no máximo em um', () => {
-    for (const [n, k, esperado] of [[10, 2, [5, 5]], [11, 2, [6, 5]], [12, 2, [6, 6]], [14, 3, [5, 5, 4]], [15, 3, [5, 5, 5]]] as const) {
+    for (const [n, k, esperado] of [[10, 2, [5, 5]], [11, 2, [6, 5]], [12, 2, [6, 6]], [13, 3, [5, 4, 4]], [13, 2, [7, 6]], [14, 3, [5, 5, 4]], [15, 3, [5, 5, 5]]] as const) {
       const equipas = fazerEquipas(jogadores(n), k, nivelDe, sorteioCom(n));
       assert.deepEqual(tamanhos(equipas), esperado);
       assert.deepEqual(equipas.flat().sort(), jogadores(n).sort());
