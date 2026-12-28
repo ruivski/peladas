@@ -55,8 +55,9 @@ export function Corrigir({ jogo, conhecidos, aviso, aoGuardar, aoFechar }: {
 
   const correcao = { golos, jogadores };
   const texto = aviso?.(correcao);
+  const mudou = golos !== jogo.golos || jogadores.a !== jogo.jogadores.a || jogadores.b !== jogo.jogadores.b;
   return (
-    <Folha key="golos" titulo={`${equipa('a')} ${a}-${b} ${equipa('b')}`} fechar="Não alterar" aoFechar={aoFechar}>
+    <Folha key="golos" titulo={`${equipa('a')} ${a}-${b} ${equipa('b')}`} fechar="Não alterar" presa={mudou} aoFechar={aoFechar}>
       {golos.length === 0 && <p>Sem golos.</p>}
       <ul className="nomes">
         {golos.map((golo, i) => {

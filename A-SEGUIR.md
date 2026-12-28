@@ -1,6 +1,6 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** correr `npm run dev`, fazer uma pelada a fingir e apontar o que mudavas. Depois, pôr a app online para a experimentar no telemóvel.
+**Próximo passo (cerca de 30 minutos):** correr `npm run dev -- --host`, abrir no telemóvel o endereço "Network" do Wi-Fi e acabar a pelada a fingir. Depois, pôr a app online no GitHub Pages.
 
 Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erros de tipos), `npm run simular` (níveis).
 
