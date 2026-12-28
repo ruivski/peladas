@@ -23,5 +23,5 @@ function semRede(): Plugin {
   };
 }
 
-// Caminhos relativos: a app funciona em ruivski.github.io/pelada ou em qualquer outro endereço.
+// Caminhos relativos: a app funciona em ruivski.github.io/peladas ou em qualquer outro endereço.
 export default defineConfig({ base: './', plugins: [semRede()] });
