@@ -9,7 +9,7 @@ Formato: o que se escolheu, alternativas, motivo.
 - **Equipas por tentativa aleatória** (4000 divisões, fica a melhor) em vez de solução exata. Chega para 15 jogadores e dá equipas diferentes de cada vez.
 - **Pontos totais** para decidir a pelada, em vez de média por jogo. Quem fica em campo joga mais, mas isso faz parte do bota-fora.
 - **Níveis recalculados do histórico.** Corrigir ou apagar um jogo corrige tudo, e mudar a fórmula não estraga dados.
-- **Corrido vale 3 a 5 jogos curtos.** É uma escolha, não saiu de dados. Na simulação quase não melhora a ordem dos jogadores (0,63 contra 0,62 ao fim de 10 peladas); serve para os níveis mexerem a um ritmo parecido nos dois formatos.
+- **Corrido vale 3 a 5 jogos curtos** (já não se usa, ver "Níveis novos"). É uma escolha, não saiu de dados. Na simulação quase não melhora a ordem dos jogadores (0,63 contra 0,62 ao fim de 10 peladas); serve para os níveis mexerem a um ritmo parecido nos dois formatos.
 
 ## O que as simulações mostraram
 
@@ -51,7 +51,25 @@ Limites: jogadores sem dias maus, e os resultados foram gerados com a mesma fór
 - **Quem tem "?" na lista entra como os outros.** Alternativa: ficar em dúvida até alguém confirmar. Era mais um passo, sem necessidade, porque a lista só se cola quando já é a final.
 - **O sorteio das equipas entra como parâmetro.** Na app será sempre diferente; nos testes é repetível.
 - **O guarda-redes emprestado não fica registado** quando há equipas de 4. Alternativa: escolher na app quem foi à baliza em cada jogo, o que era mais um passo a meio da pelada, para um caso pouco comum. Mostra também que equilibrar pela média serve para 13 e 14.
-- **A fórmula dos níveis fica igual à da referência.** Só mudou de sítio. Qualquer alteração espera pela simulação (fase 4), para comparar antes e depois.
+- **A fórmula dos níveis fica igual à da referência** (revisto no mesmo dia, ver abaixo). Só mudou de sítio. Qualquer alteração espera pela simulação (fase 4), para comparar antes e depois.
+
+### Níveis novos, pela diferença de golos
+
+Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as diferenças de golos de todos os jogos, sem fugir muito dos dados à mão (regressão regularizada). `npm run simular` compara os dois em grupos inventados. Acerto na ordem dos jogadores (1 é tudo):
+
+| Cenário | Peladas | Só níveis à mão | Anterior | Novo |
+|---|---|---|---|---|
+| Mistura de 10 e 15 | 10 | 0,75 | 0,77 | 0,80 |
+| Mistura de 10 e 15 | 40 | 0,75 | 0,84 | 0,87 |
+| Só peladas de 10 | 10 | 0,75 | 0,73 | 0,79 |
+| Só peladas de 10 | 40 | 0,75 | 0,81 | 0,86 |
+| Só peladas de 15 | 40 | 0,75 | 0,87 | 0,87 |
+| Sem níveis à mão | 40 | 0,00 | 0,72 | 0,80 |
+
+- **Porquê:** o anterior mexia demasiado em cada corrido. Só com peladas de 10, nas primeiras 10 ficava pior do que não mexer nos níveis dados à mão.
+- **Alternativas:** o anterior com metade do ajuste (muda um só número e resolve quase tudo no início, mas acerta menos sem níveis à mão), o anterior a contar os golos (não melhorou) e o conjunto só com vitórias e derrotas (um pouco pior do que com golos).
+- **Sem limite para goleadas:** experimentou-se, e não mudava nada que se visse.
+- **Limites:** o ganho é modesto e, só com peladas de 15, quase nulo. Os golos da simulação são gerados com regras parecidas com as que o sistema novo assume, o que o favorece. Os valores `golosPorNivel` e `variancia` são estimativas, a acertar com peladas reais.
 
 ## Por decidir
 

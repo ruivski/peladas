@@ -80,10 +80,11 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 
 - De 1 a 10, de meio em meio. O nível dado à mão é só o ponto de partida; sem nada, 5.
 - As equipas equilibram-se pela média. A seguir, evita-se juntar na mesma equipa os jogadores de nível 8,5 ou mais: um a mais pesa tanto como 0,1 de diferença na média.
-- Ajustam-se pelos resultados, tipo Elo (`rate` e `peso` em `referencia/index.html`):
-  - `esperado = 1 / (1 + 10^((média adversária - média própria) / 4,5))`
-  - `ajuste = peso × max(0,135; 0,55 / (1 + jogos/15)) × (resultado - esperado)`
-  - `jogos` é a soma dos pesos dos jogos anteriores do jogador, não a contagem: um corrido soma 3 a 5.
-  - peso: 1 num jogo com limite; 3 a 5 num corrido, conforme a diferença de golos.
+- Ajustam-se pela diferença de golos entre as equipas, e não só por quem ganhou:
+  - espera-se mais 1 nível de média = mais 2,3 golos num corrido, ou mais 0,19 num jogo curto;
+  - ganhar por mais do que se esperava sobe, e ganhar por menos desce;
+  - conta a equipa, não quem marcou.
+- Calculam-se com todos os jogos ao mesmo tempo: ganhar a alguém que depois se mostra forte passa a valer mais.
+- Há um travão: com poucos jogos, os níveis quase não saem do que foi dado à mão. Os valores estão em `src/niveis.ts`.
 - Nunca passam de 10 nem descem de 1.
 - São sempre recalculados a partir do histórico todo, nunca guardados.
