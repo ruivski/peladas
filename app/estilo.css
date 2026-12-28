@@ -93,6 +93,32 @@ th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
 .ordenavel th button { padding: 6px 4px; border-radius: 4px; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
 .ordenavel [aria-sort] button { font-weight: 700; text-decoration: none; }
 .ordenavel th span { font-size: .7em; margin-left: 4px; }
+.ordenavel td:first-child { padding: 0; }
+.ordenavel td button { width: 100%; padding: 6px 4px; text-align: left; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+
+.perfil { gap: 14px; padding-top: 8px; }
+.voltar { align-self: flex-start; padding-left: 0; margin-bottom: -14px; text-decoration: underline; text-underline-offset: 4px; }
+.perfil h1 { font-size: 2rem; overflow-wrap: anywhere; }
+.letra { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: #d5e3e8; color: var(--texto); font-size: .95rem; }
+.letra[data-desfecho='vitoria'] { background: #5fdc8c; }
+.letra[data-desfecho='derrota'] { background: #ff9a92; }
+.forma { display: flex; align-items: center; gap: 6px; }
+.forma > span { margin-right: 6px; }
+.numeros { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 8px 0; border-block: 1px solid #ffffff55; text-align: center; font-size: .85rem; }
+.numeros div { display: flex; flex-direction: column-reverse; }
+.numeros dd { margin: 0; font-size: 1.8rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.perfil details { border-bottom: 1px solid #ffffff55; }
+.perfil summary { gap: 12px; padding: 9px 0; text-decoration: none; }
+.perfil summary::after { content: '▾'; }
+.perfil [open] summary::after { content: '▴'; }
+.qual { flex: 1; display: grid; gap: 2px; }
+.perfil small { font-size: .85rem; }
+.perfil .faixa { font-size: .85rem; }
+.perfil ol { list-style: none; margin: 0; padding: 0 0 0 40px; }
+.perfil li { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.perfil li .letra { width: 24px; height: 24px; font-size: .8rem; }
+.dele { margin-left: auto; text-align: right; }
+.dele small { display: block; }
 .pelada { border-top: 1px solid #ffffff55; }
 .pelada[open] { padding-bottom: 16px; }
 .pelada > :not(summary) { margin-bottom: 10px; }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { presentes } from '../src/alcunhas.ts';
 import { apagarPelada, corrigirJogo, corrigirPelada, historicoCerto, type Correcao, type Estado, type PeladaGuardada } from '../src/estado.ts';
 import { copiaDeUma } from '../src/copia.ts';
@@ -12,12 +12,13 @@ import { Classificacao } from './Classificacao.tsx';
 import { Copia } from './Copia.tsx';
 import { Copiar } from './Copiar.tsx';
 import { corDa, nomeDa } from './cores.ts';
+import { dia, diaCurto } from './datas.ts';
 import { Corrigir } from './Corrigir.tsx';
 import { Folha } from './Folha.tsx';
 import { diaDoFicheiro, enviarFicheiro } from './partilhar.ts';
 
-/** As peladas que já acabaram, da mais recente para a mais antiga. A última vem aberta. */
-export function Historico({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
+/** As peladas que já acabaram, da mais recente para a mais antiga. Vem aberta a que se quer `ver` ou, se não houver, a última. */
+export function Historico({ estado, mudar, ver }: { estado: Estado; mudar: Mudar; ver: number | null }) {
   const historico = historicoCerto(estado);
   const [aCorrigir, setACorrigir] = useState<{ pelada: PeladaGuardada; indice: number } | null>(null);
   const [aApagar, setAApagar] = useState<PeladaGuardada | null>(null);
@@ -26,7 +27,7 @@ export function Historico({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
       <h1>Peladas anteriores</h1>
       {historico.length === 0 && <p>Quando terminares uma pelada, ela fica aqui.</p>}
       {historico.map((pelada, i) => (
-        <Pelada key={pelada.quando} pelada={pelada} aberta={i === historico.length - 1}
+        <Pelada key={pelada.quando} pelada={pelada} aberta={ver === null ? i === historico.length - 1 : pelada.quando === ver} mostrar={pelada.quando === ver}
           aoApagar={() => setAApagar(pelada)} aoCorrigir={(indice) => setACorrigir({ pelada, indice })} />
       )).reverse()}
       <Copia estado={estado} mudar={mudar} />
@@ -45,14 +46,16 @@ export function Historico({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
   );
 }
 
-function Pelada({ pelada, aberta, aoApagar, aoCorrigir }: {
-  pelada: PeladaGuardada; aberta: boolean; aoApagar: () => void; aoCorrigir: (indice: number) => void;
+function Pelada({ pelada, aberta, mostrar, aoApagar, aoCorrigir }: {
+  pelada: PeladaGuardada; aberta: boolean; mostrar: boolean; aoApagar: () => void; aoCorrigir: (indice: number) => void;
 }) {
   const { quando, equipas, jogos } = pelada;
   const linhas = classificacao(jogos, equipas);
   const primeira = vencedor(linhas);
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (mostrar) ref.current!.scrollIntoView(); }, [mostrar]);
   return (
-    <details className="pelada" open={aberta}>
+    <details ref={ref} className="pelada" open={aberta}>
       <summary>
         <span>{dia(quando)}</span>
         {primeira === null ? <span>Empate</span> : <span className="faixa" style={corDa(primeira.equipa)}>{nomeDa(primeira.equipa)}</span>}
@@ -108,14 +111,4 @@ function marcadores(golos: readonly Golo[]): string {
     contagem.set(quem, (contagem.get(quem) ?? 0) + 1);
   }
   return [...contagem].map(([quem, n]) => (n === 1 ? quem : `${quem} ${n}`)).join(', ');
-}
-
-/** "28/12". */
-const diaCurto = (quando: number) => new Date(quando).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
-
-/** O ano só aparece se não for o atual. */
-function dia(quando: number): string {
-  const data = new Date(quando);
-  const esteAno = data.getFullYear() === new Date().getFullYear();
-  return data.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', ...(esteAno ? {} : { year: 'numeric' }) });
 }

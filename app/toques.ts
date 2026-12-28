@@ -17,8 +17,8 @@ export function useEspera(ecra: string, espera = ESPERA): (e: MouseEvent) => voi
   };
 }
 
-/** Quando uma folha fecha, o segundo toque de um toque duplo acertava no que estava por baixo, por exemplo no menu. */
-export function ignorarToquesAoFechar() {
+/** Quando uma folha fecha ou o ecrã muda, o segundo toque de um toque duplo acertava no que aparece nesse sítio, por exemplo no menu. */
+export function ignorarToqueDuplo() {
   const ignorar = (e: Event) => { e.stopPropagation(); e.preventDefault(); };
   document.addEventListener('click', ignorar, true);
   setTimeout(() => document.removeEventListener('click', ignorar, true), ESPERA_NA_FOLHA);
