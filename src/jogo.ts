@@ -20,10 +20,12 @@ export type Jogo = {
   golos: readonly Lado[];
   relogio: Relogio;
   fase: 'pronto' | 'a-jogar' | 'acabado';
+  /** Porque acabou, ou `null` se ainda não acabou. Decide se o jogo pode continuar ao alterar o resultado. */
+  acabouPor: 'golos' | 'tempo' | 'pedido' | null;
 };
 
 export function novoJogo(a: number, b: number): Jogo {
-  return { a, b, golos: [], relogio: { jogado: 0, desde: null }, fase: 'pronto' };
+  return { a, b, golos: [], relogio: { jogado: 0, desde: null }, fase: 'pronto', acabouPor: null };
 }
 
 export function resultado(jogo: Jogo): Record<Lado, number> {
@@ -42,28 +44,60 @@ export function comecar(jogo: Jogo, agora: number): Jogo {
   return { ...jogo, fase: 'a-jogar', relogio: { jogado: 0, desde: agora } };
 }
 
+/** Volta a pôr o relógio a contar, se estiver parado a meio do jogo. */
+export function retomar(jogo: Jogo, agora: number): Jogo {
+  if (jogo.fase !== 'a-jogar' || jogo.relogio.desde !== null) return jogo;
+  return { ...jogo, relogio: { ...jogo.relogio, desde: agora } };
+}
+
 /** Acaba o jogo já, com o resultado que estiver. */
 export function terminar(jogo: Jogo, agora: number): Jogo {
   if (jogo.fase !== 'a-jogar') return jogo;
-  return { ...jogo, fase: 'acabado', relogio: { jogado: tempoJogado(jogo, agora), desde: null } };
+  return acabar(jogo, 'pedido', tempoJogado(jogo, agora));
 }
 
 /** Acaba o jogo se o tempo já se esgotou. O ecrã chama-a de vez em quando. */
 export function verTempo(jogo: Jogo, agora: number, limites: Limites): Jogo {
-  if (jogo.fase !== 'a-jogar' || limites === null) return jogo;
-  const limite = limites.minutos * 60_000;
-  if (tempoJogado(jogo, agora) < limite) return jogo;
+  if (jogo.fase !== 'a-jogar' || tempoJogado(jogo, agora) < tempoLimite(limites)) return jogo;
   // Fica no limite exato, mesmo que o ecrã só tenha dado por isso mais tarde.
-  return { ...jogo, fase: 'acabado', relogio: { jogado: limite, desde: null } };
+  return acabar(jogo, 'tempo', tempoLimite(limites));
 }
 
-/** Golo para um dos lados. Fora do jogo (antes do apito ou depois do fim) não conta. */
+/**
+ * Golo para um dos lados. Antes do apito ou depois do fim não conta.
+ * Se o tempo já se esgotou mas o ecrã ainda mostrava o jogo, conta: quem toca viu o golo, só tocou tarde.
+ */
 export function marcar(jogo: Jogo, lado: Lado, agora: number, limites: Limites): Jogo {
-  const atual = verTempo(jogo, agora, limites);
-  if (atual.fase !== 'a-jogar') return atual;
-  const comGolo: Jogo = { ...atual, golos: [...atual.golos, lado] };
-  const { a, b } = resultado(comGolo);
-  // Vê os dois lados, porque o limite pode ter baixado a meio do jogo.
-  if (limites !== null && Math.max(a, b) >= limites.golos) return terminar(comGolo, agora);
-  return comGolo;
+  if (jogo.fase !== 'a-jogar') return jogo;
+  const comGolo: Jogo = { ...jogo, golos: [...jogo.golos, lado] };
+  if (chegouAosGolos(comGolo, limites)) {
+    return acabar(comGolo, 'golos', Math.min(tempoJogado(jogo, agora), tempoLimite(limites)));
+  }
+  return verTempo(comGolo, agora, limites);
+}
+
+/**
+ * Corrige os golos de um jogo acabado, antes de se passar ao seguinte.
+ * Se tinha acabado pelos golos e afinal não chegou lá, continua de onde ia, com o relógio parado.
+ */
+export function alterarResultado(jogo: Jogo, golos: readonly Lado[], limites: Limites): Jogo {
+  if (jogo.fase !== 'acabado') return jogo;
+  const corrigido: Jogo = { ...jogo, golos: [...golos] };
+  if (jogo.acabouPor !== 'golos' || chegouAosGolos(corrigido, limites)) return corrigido;
+  if (jogo.relogio.jogado >= tempoLimite(limites)) return { ...corrigido, acabouPor: 'tempo' };
+  return { ...corrigido, fase: 'a-jogar', acabouPor: null };
+}
+
+function acabar(jogo: Jogo, acabouPor: Jogo['acabouPor'], jogado: number): Jogo {
+  return { ...jogo, fase: 'acabado', acabouPor, relogio: { jogado, desde: null } };
+}
+
+function tempoLimite(limites: Limites): number {
+  return limites === null ? Infinity : limites.minutos * 60_000;
+}
+
+/** Vê os dois lados, porque o limite pode ter baixado a meio do jogo. */
+function chegouAosGolos(jogo: Jogo, limites: Limites): boolean {
+  const { a, b } = resultado(jogo);
+  return limites !== null && Math.max(a, b) >= limites.golos;
 }

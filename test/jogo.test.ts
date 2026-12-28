@@ -1,9 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LIMITES_NORMAIS, comecar, marcar, novoJogo, resultado, tempoJogado, terminar, verTempo,
-  type Jogo, type Limites,
+  LIMITES_NORMAIS, alterarResultado, comecar, marcar, novoJogo, resultado, retomar, tempoJogado, terminar, verTempo,
+  type Jogo, type Lado, type Limites,
 } from '../src/jogo.ts';
+import { quemSai } from '../src/quemSai.ts';
 
 const APITO = 1_000_000;
 /** Instante em que o relógio do jogo marca `min:seg`. */
@@ -37,10 +38,13 @@ describe('Jogo com limite', () => {
     assert.equal(tempoJogado(jogo, aos(20)), 300_000);
   });
 
-  test('um golo depois dos 5 minutos não conta, mesmo que o ecrã ainda não tenha parado o jogo', () => {
-    const jogo = marcar(aJogar(), 'a', aos(5), LIMITES_NORMAIS);
-    assert.equal(jogo.fase, 'acabado');
-    assert.deepEqual(resultado(jogo), { a: 0, b: 0 });
+  test('um golo tocado quando o tempo está a acabar conta, e o jogo acaba aos 5 minutos', () => {
+    const jogo = marcar(aJogar(), 'a', aos(5, 1), LIMITES_NORMAIS);
+    assert.equal(jogo.acabouPor, 'tempo');
+    assert.deepEqual(resultado(jogo), { a: 1, b: 0 });
+    const segundo = marcar(marcar(aJogar(), 'a', aos(1), LIMITES_NORMAIS), 'a', aos(5, 1), LIMITES_NORMAIS);
+    assert.equal(segundo.acabouPor, 'golos');
+    assert.equal(tempoJogado(segundo, aos(6)), 300_000);
   });
 
   test('os dois limites são configuráveis', () => {
@@ -68,8 +72,64 @@ describe('Jogo com limite', () => {
   test('"Acabar jogo agora" acaba antes do tempo, com o resultado que estiver', () => {
     const jogo = terminar(marcar(aJogar(), 'a', aos(1), LIMITES_NORMAIS), aos(3));
     assert.equal(jogo.fase, 'acabado');
+    assert.equal(jogo.acabouPor, 'pedido');
     assert.deepEqual(resultado(jogo), { a: 1, b: 0 });
     assert.equal(tempoJogado(jogo, aos(4)), 180_000);
+  });
+});
+
+describe('Alterar o resultado depois do fim', () => {
+  const doisZeroAos3 = () => marcar(marcar(aJogar(), 'a', aos(1), LIMITES_NORMAIS), 'a', aos(3), LIMITES_NORMAIS);
+
+  test('golo antes do apito que ninguém tinha marcado: 1-0 passa a 1-1 e muda quem sai', () => {
+    const fim = verTempo(marcar(aJogar(), 'a', aos(1), LIMITES_NORMAIS), aos(5), LIMITES_NORMAIS);
+    // A equipa 0 está em campo desde o primeiro jogo, a 1 acabou de entrar.
+    const sai = (jogo: Jogo) => {
+      const { a, b } = resultado(jogo);
+      return quemSai({ equipa: jogo.a, golos: a, entrouApos: 0 }, { equipa: jogo.b, golos: b, entrouApos: 1 });
+    };
+    assert.equal(sai(fim), 1);
+    const corrigido = alterarResultado(fim, ['a', 'b'], LIMITES_NORMAIS);
+    assert.equal(corrigido.fase, 'acabado');
+    assert.equal(sai(corrigido), 0);
+  });
+
+  test('o segundo golo foi engano e ainda há tempo: o jogo continua de onde ia, com o relógio parado', () => {
+    const jogo = alterarResultado(doisZeroAos3(), ['a'], LIMITES_NORMAIS);
+    assert.equal(jogo.fase, 'a-jogar');
+    assert.equal(jogo.acabouPor, null);
+    assert.equal(tempoJogado(jogo, aos(10)), 180_000, 'o tempo da correção não conta');
+    const retomado = retomar(jogo, aos(10));
+    assert.equal(verTempo(retomado, aos(12) - 1, LIMITES_NORMAIS).fase, 'a-jogar');
+    assert.equal(verTempo(retomado, aos(12), LIMITES_NORMAIS).fase, 'acabado');
+  });
+
+  test('o golo foi da outra equipa: 2-0 passa a 1-1 e o jogo continua', () => {
+    const jogo = alterarResultado(doisZeroAos3(), ['a', 'b'], LIMITES_NORMAIS);
+    assert.equal(jogo.fase, 'a-jogar');
+    assert.deepEqual(resultado(jogo), { a: 1, b: 1 });
+  });
+
+  test('faltava um golo mas o limite foi atingido na mesma: 2-0 passa a 2-1 e continua acabado', () => {
+    assert.equal(alterarResultado(doisZeroAos3(), ['a', 'b', 'a'], LIMITES_NORMAIS).fase, 'acabado');
+  });
+
+  test('se o tempo já se esgotou, tirar um golo não faz o jogo continuar', () => {
+    const fim = marcar(marcar(aJogar(), 'a', aos(1), LIMITES_NORMAIS), 'a', aos(5, 1), LIMITES_NORMAIS);
+    const jogo = alterarResultado(fim, ['a'], LIMITES_NORMAIS);
+    assert.equal(jogo.fase, 'acabado');
+    assert.equal(jogo.acabouPor, 'tempo');
+  });
+
+  test('se foi alguém que acabou o jogo, alterar golos não o faz continuar', () => {
+    const fim = terminar(marcar(aJogar(), 'a', aos(1), LIMITES_NORMAIS), aos(3));
+    const comMais = alterarResultado(fim, ['a', 'a'], LIMITES_NORMAIS);
+    assert.equal(alterarResultado(comMais, ['a'], LIMITES_NORMAIS).fase, 'acabado');
+    assert.equal(alterarResultado(terminar(aJogar(), aos(60)), ['b'], null).fase, 'acabado');
+  });
+
+  test('só se altera depois do fim', () => {
+    assert.deepEqual(alterarResultado(aJogar(), ['a'], LIMITES_NORMAIS), aJogar());
   });
 });
 
@@ -85,6 +145,10 @@ describe('Jogo corrido', () => {
 });
 
 describe('Fora do jogo nada muda', () => {
+  test('antes do apito inicial o relógio está a zero e parado', () => {
+    assert.equal(tempoJogado(novoJogo(0, 1), aos(3)), 0);
+  });
+
   test('golo antes do apito inicial não conta', () => {
     assert.deepEqual(marcar(novoJogo(0, 1), 'a', APITO, LIMITES_NORMAIS), novoJogo(0, 1));
   });
@@ -100,6 +164,13 @@ describe('Fora do jogo nada muda', () => {
     assert.deepEqual(terminar(fim, aos(3)), fim);
   });
 
+  test('retomar só mexe num relógio parado a meio do jogo', () => {
+    assert.deepEqual(retomar(novoJogo(0, 1), aos(1)), novoJogo(0, 1));
+    assert.deepEqual(retomar(aJogar(), aos(1)), aJogar());
+    const fim = terminar(aJogar(), aos(2));
+    assert.deepEqual(retomar(fim, aos(3)), fim);
+  });
+
   test('apitar duas vezes não recomeça o relógio', () => {
     assert.equal(tempoJogado(comecar(aJogar(), aos(2)), aos(3)), 180_000);
   });
@@ -111,5 +182,12 @@ describe('Fora do jogo nada muda', () => {
     verTempo(antes, aos(9), LIMITES_NORMAIS);
     terminar(antes, aos(1));
     assert.deepEqual(antes, copia);
+    const fim = terminar(antes, aos(1));
+    const copiaDoFim = structuredClone(fim);
+    const golos: Lado[] = ['a'];
+    const corrigido = alterarResultado(fim, golos, LIMITES_NORMAIS);
+    assert.deepEqual(fim, copiaDoFim);
+    golos.push('b');
+    assert.deepEqual(corrigido.golos, ['a'], 'nem ficam presas à lista que receberam');
   });
 });
