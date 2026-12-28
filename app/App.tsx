@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Estado } from '../src/estado.ts';
 import { guardar, ler, mudouNoutraJanela } from './guardar.ts';
 import { Historico } from './Historico.tsx';
 import { Jogar } from './Jogar.tsx';
 import { Preparar } from './Preparar.tsx';
 import { Tabela } from './Tabela.tsx';
+import { ignorarToqueDuplo } from './toques.ts';
 
 export type Mudar = (acao: (estado: Estado) => Estado) => void;
 
+type Aba = 'pelada' | 'tabela' | 'historico';
+
 export function App() {
   const [estado, mudar] = useState(ler);
-  const [aba, setAba] = useState<'pelada' | 'tabela' | 'historico'>('pelada');
+  const [aba, setAba] = useState<Aba>('pelada');
+  const [perfil, setPerfil] = useState<string | null>(null);
+  const [aVer, setAVer] = useState<number | null>(null);
   const [guardado, setGuardado] = useState(true);
   useEffect(() => setGuardado(guardar(estado)), [estado]);
   // Com a app aberta em duas janelas, a mais antiga não pode apagar o que a outra guardou.
@@ -24,20 +29,46 @@ export function App() {
     return () => { removeEventListener('storage', ver); document.removeEventListener('visibilitychange', ver); };
   }, []);
 
+  // O perfil entra no histórico do browser, para o "voltar" do telemóvel o fechar em vez de sair da app.
+  const deslize = useRef(0);
+  const abrirPerfil = (nome: string) => {
+    ignorarToqueDuplo();
+    deslize.current = scrollY;
+    history.scrollRestoration = 'manual';
+    history.pushState(null, '');
+    setPerfil(nome);
+  };
+  const fecharPerfil = () => { ignorarToqueDuplo(); history.back(); setPerfil(null); };
+  useEffect(() => {
+    const voltou = () => setPerfil(null);
+    addEventListener('popstate', voltou);
+    return () => removeEventListener('popstate', voltou);
+  }, []);
+  // Cada ecrã começa no topo. Ao fechar o perfil, a tabela volta ao sítio onde estava.
+  useLayoutEffect(() => { scrollTo(0, perfil === null ? deslize.current : 0); }, [perfil, aba]);
+
+  const irPara = (outra: Aba, pelada: number | null = null) => {
+    if (outra !== 'tabela') deslize.current = 0;
+    if (perfil !== null) fecharPerfil();
+    setAVer(pelada);
+    setAba(outra);
+  };
+
   return (
     <>
       {!guardado && <p className="erro" role="alert">O telemóvel não está a deixar guardar. Se fechares a app, perdes o que fizeste agora.</p>}
-      {aba === 'tabela' && <Tabela estado={estado} mudar={mudar} />}
-      {aba === 'historico' && <Historico estado={estado} mudar={mudar} />}
+      {aba === 'tabela' && <Tabela estado={estado} mudar={mudar}
+        perfil={perfil} abrirPerfil={abrirPerfil} fecharPerfil={fecharPerfil} verPelada={(quando) => irPara('historico', quando)} />}
+      {aba === 'historico' && <Historico estado={estado} mudar={mudar} ver={aVer} />}
       {/* O jogo fica sempre montado, para o relógio e o apito continuarem enquanto se vê outro separador. */}
       {estado.pelada !== null
-        ? <Jogar estado={estado} pelada={estado.pelada} mudar={mudar} visivel={aba === 'pelada'} aoTerminar={(ficouGuardada) => setAba(ficouGuardada ? 'historico' : 'pelada')} />
+        ? <Jogar estado={estado} pelada={estado.pelada} mudar={mudar} visivel={aba === 'pelada'} aoTerminar={(ficouGuardada) => irPara(ficouGuardada ? 'historico' : 'pelada')} />
         : aba === 'pelada' && <Preparar estado={estado} mudar={mudar} />}
       <nav>
-        <button aria-current={aba === 'pelada' ? 'page' : undefined} onClick={() => setAba('pelada')}>
+        <button aria-current={aba === 'pelada' ? 'page' : undefined} onClick={() => irPara('pelada')}>
           {estado.pelada === null ? 'Preparar' : 'Jogo'}</button>
-        <button aria-current={aba === 'tabela' ? 'page' : undefined} onClick={() => setAba('tabela')}>Tabela</button>
-        <button aria-current={aba === 'historico' ? 'page' : undefined} onClick={() => setAba('historico')}>Peladas</button>
+        <button aria-current={aba === 'tabela' ? 'page' : undefined} onClick={() => irPara('tabela')}>Tabela</button>
+        <button aria-current={aba === 'historico' ? 'page' : undefined} onClick={() => irPara('historico')}>Peladas</button>
       </nav>
     </>
   );

@@ -27,8 +27,8 @@ export function vencedor(tabela: readonly LinhaEquipa[]): LinhaEquipa | null {
   return primeira;
 }
 
-/** Pontos, depois diferença de golos, depois golos marcados. */
-function compararEquipas(x: LinhaEquipa, y: LinhaEquipa): number {
+/** Pontos, depois diferença de golos, depois golos marcados. Negativo se `x` fica à frente. */
+export function compararEquipas(x: LinhaEquipa, y: LinhaEquipa): number {
   return y.pontos - x.pontos
     || (y.marcados - y.sofridos) - (x.marcados - x.sofridos)
     || y.marcados - x.marcados;
