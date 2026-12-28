@@ -1,6 +1,6 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** passo 2c, só a primeira parte: golo de ouro e fila. Ligar `jogo.ts` a `quemSai.ts` e criar o jogo seguinte.
+**Próximo passo (cerca de 30 minutos):** passo 3, só a primeira parte: guardar quem marcou cada golo (e os autogolos) e contar pontos e desempates.
 
 Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos).
 
@@ -10,7 +10,7 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 - [x] GitHub Actions a correr os testes em cada PR e no `main`.
 - [x] 2a. O jogo: golos, tempo e fim do jogo.
 - [x] 2b. Alterar o resultado depois do fim.
-- [ ] 2c. O jogo: golo de ouro, fila, pausa, anular e trocas.
+- [x] 2c. O jogo: golo de ouro, fila, pausa, anular e trocas.
 - [ ] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
 - [ ] 4. Níveis: fórmula, pesos e recálculo do histórico.
 - [ ] 5. Lista do WhatsApp e equipas equilibradas.
@@ -18,12 +18,10 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 ## Para a fase 2 (ecrãs)
 
 - Botão "Alterar resultado" no ecrã de fim e no do golo de ouro: juntar ou tirar golos e, ao juntar, perguntar quem marcou.
+- Pedir confirmação quando "Anular" volta ao jogo anterior e o novo já começou ou acabou, porque esse jogo perde-se.
 
 ## Erros da referência a corrigir na lógica nova
 
-- Trocar jogadores depois de o jogo acabar, mas antes de "Próximo jogo", altera quem o jogou (passo 2).
-- Anular um golo depois de uma pausa conta a pausa como tempo jogado (passo 2).
-- "Foi engano" com o tempo já esgotado anula o fim do jogo em vez do golo (passo 2).
 - Em listas sem "1.", nomes como "Rui Campos" e "Domingos" desaparecem, e "1 Tiago" fica com o número no nome (passo 5).
 
 ## Fases

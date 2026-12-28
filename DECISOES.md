@@ -44,6 +44,8 @@ Limites: jogadores sem dias maus, e os resultados foram gerados com a mesma fór
 - **Um golo tocado com o tempo já esgotado conta, se o ecrã ainda mostrava o jogo.** Substitui a decisão de 27 de dezembro: a hora do toque não é a hora do golo. Se for engano, altera-se o resultado.
 - **O empate no primeiro jogo passa logo ao golo de ouro**, com "Alterar resultado" à mão. Alternativa: confirmar primeiro o resultado, que obrigava a mais um toque sempre, por causa de um caso raro.
 - **O jogo guarda porque acabou** (golos, tempo ou pedido). Sem isso, não se sabia se continua quando se tira um golo.
+- **Anular repõe o estado anterior, mas nunca o relógio.** Na referência repunha tudo, e uma pausa a seguir a um golo passava a contar como tempo jogado. Alternativa: escrever o inverso de cada ação, com mais código e mais sítios para errar.
+- **Quem jogou fica registado quando o jogo acaba**, e não quando se passa ao seguinte. Assim, trocar jogadores entre jogos não altera o jogo anterior.
 
 ## Por decidir
 

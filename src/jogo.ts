@@ -44,6 +44,12 @@ export function comecar(jogo: Jogo, agora: number): Jogo {
   return { ...jogo, fase: 'a-jogar', relogio: { jogado: 0, desde: agora } };
 }
 
+/** Para o relógio a meio do jogo. */
+export function pausar(jogo: Jogo, agora: number): Jogo {
+  if (jogo.fase !== 'a-jogar' || jogo.relogio.desde === null) return jogo;
+  return { ...jogo, relogio: { jogado: tempoJogado(jogo, agora), desde: null } };
+}
+
 /** Volta a pôr o relógio a contar, se estiver parado a meio do jogo. */
 export function retomar(jogo: Jogo, agora: number): Jogo {
   if (jogo.fase !== 'a-jogar' || jogo.relogio.desde !== null) return jogo;

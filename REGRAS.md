@@ -20,8 +20,9 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - Empate aos 5 minutos: sai a equipa que está há mais tempo em campo.
 - Empate no primeiro jogo do dia: passa logo ao golo de ouro, só para ver quem fica. Conta como empate na tabela.
 - Quem sai vai para o fim da fila.
+- Antes do primeiro apito dá para mudar quem começa.
 - "Acabar jogo agora" aplica as mesmas regras, mesmo antes dos 5 minutos.
-- Ao terminar a pelada, um jogo a meio não conta.
+- Ao terminar a pelada, um jogo a meio ou à espera do golo de ouro não conta.
 
 ## Corrido (2 equipas)
 
@@ -39,6 +40,12 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - Também dá durante o golo de ouro. Se afinal não havia empate, o golo de ouro deixa de contar.
 - Um golo tocado enquanto o ecrã ainda mostra o jogo conta, mesmo que o tempo já se tenha esgotado.
 - Se o jogo acabou aos golos e afinal não chegou lá, continua de onde ia, com o relógio parado até se retomar. Se o tempo já se esgotou, ou se alguém o acabou, continua acabado.
+
+## Pausa e anular
+
+- O tempo em pausa não conta.
+- "Anular" desfaz a última coisa que alguém fez: um golo, acabar o jogo, alterar o resultado ou passar ao seguinte. Dá para anular até 12.
+- Anular não faz o relógio andar para trás nem desfaz trocas de jogadores. Se o tempo já se esgotou, o jogo continua acabado.
 
 ## Trocar jogadores
 

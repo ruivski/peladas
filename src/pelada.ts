@@ -1,0 +1,176 @@
+import * as jogos from './jogo.ts';
+import type { Jogo, Lado, Limites } from './jogo.ts';
+import { quemSai } from './quemSai.ts';
+
+export type Equipas = readonly (readonly string[])[];
+
+/** Um jogo que já conta para a tabela. */
+export type JogoFeito = {
+  a: number;
+  b: number;
+  golos: readonly Lado[];
+  /** Quem marcou o golo de ouro, se houve. Não entra no resultado. */
+  ouro: Lado | null;
+  /** Quem jogou, tal como estava quando o jogo acabou. */
+  jogadores: Record<Lado, readonly string[]>;
+  corrido: boolean;
+};
+
+/** A parte da pelada que o "Anular" repõe. */
+type Momento = {
+  jogo: Jogo;
+  ouro: Lado | null;
+  /** Fica fechado quando o jogo acaba, para as trocas seguintes não mudarem quem o jogou. */
+  jogadores: JogoFeito['jogadores'] | null;
+  /** Equipas à espera, por ordem de entrada. */
+  fila: readonly number[];
+  /** Por equipa: quantos jogos já tinham acabado quando entrou em campo. */
+  entrouApos: Readonly<Record<number, number>>;
+  feitos: readonly JogoFeito[];
+};
+
+export type Pelada = Momento & {
+  equipas: Equipas;
+  limites: Limites;
+  anteriores: readonly Momento[];
+};
+
+const MAXIMO_ANULAR = 12;
+
+export function novaPelada(equipas: Equipas, limites: Limites): Pelada {
+  return {
+    equipas, limites, anteriores: [], feitos: [], jogadores: null, ouro: null,
+    jogo: jogos.novoJogo(0, 1),
+    fila: equipas.map((_, i) => i).slice(2),
+    entrouApos: { 0: 0, 1: 0 },
+  };
+}
+
+/** Antes do primeiro apito: roda as equipas, para começarem outras duas. */
+export function mudarQuemComeca(p: Pelada): Pelada {
+  const [b, ...espera] = p.fila;
+  if (b === undefined || p.feitos.length > 0 || p.jogo.fase !== 'pronto') return p;
+  const a = p.jogo.b;
+  const fila = [...espera, p.jogo.a];
+  return { ...p, jogo: jogos.novoJogo(a, b), fila, entrouApos: { [a]: 0, [b]: 0 } };
+}
+
+/** Apito inicial, ou retomar depois de uma pausa. */
+export function apitar(p: Pelada, agora: number): Pelada {
+  return comJogo(p, jogos.retomar(jogos.comecar(p.jogo, agora), agora));
+}
+
+export function pausar(p: Pelada, agora: number): Pelada {
+  return comJogo(p, jogos.pausar(jogos.verTempo(p.jogo, agora, p.limites), agora));
+}
+
+/** O ecrã chama-a de vez em quando, para o jogo acabar quando o tempo se esgota. */
+export function verTempo(p: Pelada, agora: number): Pelada {
+  return comJogo(p, jogos.verTempo(p.jogo, agora, p.limites));
+}
+
+/** Golo durante o jogo, ou golo de ouro se for isso que se espera. */
+export function golo(p: Pelada, lado: Lado, agora: number): Pelada {
+  if (quemSaiDoJogo(p) === 'golo-de-ouro') return { ...p, ouro: lado, anteriores: guardar(p) };
+  return comJogo(p, jogos.marcar(p.jogo, lado, agora, p.limites), guardar(p));
+}
+
+export function acabarJogo(p: Pelada, agora: number): Pelada {
+  const atual = verTempo(p, agora);
+  return comJogo(atual, jogos.terminar(atual.jogo, agora), guardar(atual));
+}
+
+export function alterarResultado(p: Pelada, golos: readonly Lado[]): Pelada {
+  return comJogo(p, jogos.alterarResultado(p.jogo, golos, p.limites), guardar(p));
+}
+
+/** Que equipa sai do jogo que acabou. `null` se ainda não acabou ou se só há duas equipas. */
+export function quemSaiDoJogo(p: Pelada): number | 'golo-de-ouro' | null {
+  if (p.equipas.length < 3 || p.jogo.fase !== 'acabado') return null;
+  const { a, b } = p.jogo;
+  const golos = jogos.resultado(p.jogo);
+  return quemSai(
+    { equipa: a, golos: golos.a, entrouApos: p.entrouApos[a]! },
+    { equipa: b, golos: golos.b, entrouApos: p.entrouApos[b]! },
+    p.ouro === null ? null : p.jogo[p.ouro],
+  );
+}
+
+/** Quem sai vai para o fim da fila e entra a primeira. O corrido é um só jogo, por isso não tem seguinte. */
+export function proximoJogo(p: Pelada): Pelada {
+  const sai = quemSaiDoJogo(p);
+  if (p.jogo.fase !== 'acabado' || sai === 'golo-de-ouro' || p.limites === null) return p;
+  const seguinte = { ...p, feitos: jogosFeitos(p), jogadores: null, ouro: null, anteriores: guardar(p) };
+  const { a, b } = p.jogo;
+  if (sai === null) return { ...seguinte, jogo: jogos.novoJogo(a, b) };
+  const [entra, ...resto] = p.fila as [number, ...number[]];
+  return {
+    ...seguinte,
+    jogo: sai === a ? jogos.novoJogo(entra, b) : jogos.novoJogo(a, entra),
+    fila: [...resto, sai],
+    entrouApos: { ...p.entrouApos, [entra]: seguinte.feitos.length },
+  };
+}
+
+/** Os jogos que contam: os anteriores e o atual, se já acabou e não está à espera do golo de ouro. */
+export function jogosFeitos(p: Pelada): readonly JogoFeito[] {
+  if (p.jogo.fase !== 'acabado' || quemSaiDoJogo(p) === 'golo-de-ouro') return p.feitos;
+  const { a, b, golos } = p.jogo;
+  const jogadores = p.jogadores ?? emCampo(p.equipas, p.jogo);
+  return [...p.feitos, { a, b, golos, ouro: p.ouro, jogadores, corrido: p.limites === null }];
+}
+
+/**
+ * Desfaz a última coisa que alguém fez: golo, fim do jogo, alteração do resultado ou passagem ao seguinte.
+ * O relógio não anda para trás, e as trocas de jogadores mantêm-se.
+ */
+export function anular(p: Pelada, agora: number): Pelada {
+  const antes = p.anteriores.at(-1);
+  if (antes === undefined) return p;
+  const atual = verTempo(p, agora);
+  let { relogio } = antes.jogo;
+  if (antes.feitos.length === p.feitos.length) {
+    // É o mesmo jogo: fica o tempo de agora, parado se o jogo volta a estar acabado.
+    relogio = antes.jogo.fase === 'acabado' ? jogos.pausar(atual.jogo, agora).relogio : atual.jogo.relogio;
+  }
+  // Se entretanto o tempo se esgotou, o jogo continua acabado, só que sem o que se anulou.
+  const jogo = jogos.verTempo({ ...antes.jogo, relogio }, agora, p.limites);
+  const jogadores = jogo.fase === 'acabado' ? antes.jogadores ?? atual.jogadores : null;
+  return { ...p, ...antes, jogo, jogadores, anteriores: p.anteriores.slice(0, -1) };
+}
+
+export type Lugar = { equipa: number; posicao: number };
+
+/** Troca dois jogadores de equipas diferentes. Conta para o jogo a decorrer, mas não para um que já acabou. */
+export function trocarJogadores(p: Pelada, um: Lugar, outro: Lugar): Pelada {
+  const jogadorUm = p.equipas[um.equipa]?.[um.posicao];
+  const jogadorOutro = p.equipas[outro.equipa]?.[outro.posicao];
+  if (um.equipa === outro.equipa || jogadorUm === undefined || jogadorOutro === undefined) return p;
+  const equipas = p.equipas.map((equipa, i) => {
+    if (i === um.equipa) return equipa.with(um.posicao, jogadorOutro);
+    if (i === outro.equipa) return equipa.with(outro.posicao, jogadorUm);
+    return equipa;
+  });
+  return { ...p, equipas };
+}
+
+/** Põe o jogo novo na pelada e acerta o que depende de ele ter acabado. */
+function comJogo(p: Pelada, jogo: Jogo, anteriores = p.anteriores): Pelada {
+  if (jogo === p.jogo) return p;
+  const acabou = jogo.fase === 'acabado';
+  const { a, b } = jogos.resultado(jogo);
+  return {
+    ...p, jogo, anteriores,
+    ouro: acabou && a === b ? p.ouro : null,
+    jogadores: acabou ? p.jogadores ?? emCampo(p.equipas, jogo) : null,
+  };
+}
+
+function emCampo(equipas: Equipas, jogo: Jogo): JogoFeito['jogadores'] {
+  return { a: equipas[jogo.a] ?? [], b: equipas[jogo.b] ?? [] };
+}
+
+function guardar(p: Pelada): readonly Momento[] {
+  const { jogo, ouro, jogadores, fila, entrouApos, feitos } = p;
+  return [...p.anteriores, { jogo, ouro, jogadores, fila, entrouApos, feitos }].slice(-MAXIMO_ANULAR);
+}
