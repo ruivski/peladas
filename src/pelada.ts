@@ -125,9 +125,18 @@ export function proximoJogo(p: Pelada): Pelada {
 /** Os jogos que contam: os anteriores e o atual, se já acabou e não está à espera do golo de ouro. */
 export function jogosFeitos(p: Pelada): readonly JogoFeito[] {
   if (p.jogo.fase !== 'acabado' || quemSaiDoJogo(p) === 'golo-de-ouro') return p.feitos;
+  return [...p.feitos, jogoAtual(p)];
+}
+
+/** Todos os jogos, com o que está a meio. Serve para os golos aparecerem na tabela mal são marcados. */
+export function jogosComOAtual(p: Pelada): readonly JogoFeito[] {
+  return p.jogo.fase === 'pronto' ? p.feitos : [...p.feitos, jogoAtual(p)];
+}
+
+function jogoAtual(p: Pelada): JogoFeito {
   const { a, b, golos } = p.jogo;
   const jogadores = p.jogadores ?? emCampo(p.equipas, p.jogo);
-  return [...p.feitos, { a, b, golos, ouro: p.ouro, jogadores, corrido: p.limites === null }];
+  return { a, b, golos, ouro: p.ouro, jogadores, corrido: p.limites === null };
 }
 
 /** Os jogos que ficam no histórico ao terminar a pelada. No corrido, o jogo acaba aí e conta; nos outros, a meio não conta. */
@@ -158,15 +167,19 @@ export type Lugar = { equipa: number; posicao: number };
 
 /** Troca dois jogadores de equipas diferentes. Conta para o jogo a decorrer, mas não para um que já acabou. */
 export function trocarJogadores(p: Pelada, um: Lugar, outro: Lugar): Pelada {
-  const jogadorUm = p.equipas[um.equipa]?.[um.posicao];
-  const jogadorOutro = p.equipas[outro.equipa]?.[outro.posicao];
-  if (um.equipa === outro.equipa || jogadorUm === undefined || jogadorOutro === undefined) return p;
-  const equipas = p.equipas.map((equipa, i) => {
+  const equipas = trocar(p.equipas, um, outro);
+  return equipas === p.equipas ? p : { ...p, equipas };
+}
+
+export function trocar(equipas: Equipas, um: Lugar, outro: Lugar): Equipas {
+  const jogadorUm = equipas[um.equipa]?.[um.posicao];
+  const jogadorOutro = equipas[outro.equipa]?.[outro.posicao];
+  if (um.equipa === outro.equipa || jogadorUm === undefined || jogadorOutro === undefined) return equipas;
+  return equipas.map((equipa, i) => {
     if (i === um.equipa) return equipa.with(um.posicao, jogadorOutro);
     if (i === outro.equipa) return equipa.with(outro.posicao, jogadorUm);
     return equipa;
   });
-  return { ...p, equipas };
 }
 
 function comUltimoGolo(p: Pelada, quem: Pick<Golo, 'marcador' | 'autogolo'>): Pelada {

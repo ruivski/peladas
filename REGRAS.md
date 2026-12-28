@@ -66,9 +66,10 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 
 ## Tabela de jogadores
 
-- Conta jogos, vitórias, empates, derrotas, golos e peladas ganhas em peladas jogadas.
-- A pelada a decorrer já conta para os jogos e os golos, mas só conta como pelada quando terminar.
-- Ordena-se por peladas ganhas, vitórias ou golos. Em caso de empate: menos peladas jogadas (só na ordem por peladas), mais vitórias por jogo, mais golos e, por fim, o nome.
+- Mostra vitórias, peladas jogadas e golos.
+- Uma vitória é uma pelada ganha, não um jogo. A pelada de 15 é como um campeonato: ganha quem fizer parte da equipa com mais pontos no fim.
+- Os golos da pelada a decorrer já contam. A vitória e a pelada só contam quando ela terminar.
+- Ordena-se por vitórias ou por golos. Em caso de empate: mais vitórias, menos peladas jogadas, mais golos e, por fim, o nome.
 - O mesmo nome com ou sem acentos ou maiúsculas é o mesmo jogador.
 
 ## Golos
