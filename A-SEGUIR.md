@@ -7,11 +7,11 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 ## Fase 1, passo a passo
 
 - [x] 1. Repositório e "quem sai".
+- [x] GitHub Actions a correr os testes em cada PR e no `main`.
 - [ ] 2. O jogo: golos, tempo, golo de ouro, fila, pausa e anular.
 - [ ] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
 - [ ] 4. Níveis: fórmula, pesos e recálculo do histórico.
 - [ ] 5. Lista do WhatsApp e equipas equilibradas.
-- [ ] 6. GitHub Actions a correr os testes a cada push.
 
 ## Erros da referência a corrigir na lógica nova
 

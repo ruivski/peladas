@@ -33,6 +33,8 @@ Limites: jogadores sem dias maus, e os resultados foram gerados com a mesma fór
 - **Corrigir na lógica nova os erros da referência**, em vez de os copiar. Estão listados em `A-SEGUIR.md`.
 - **Escrever em `REGRAS.md` o que só estava no código**: fim antecipado, 2 equipas com limite, trocas, jogadores de nível 8,5 ou mais e o significado de `jogos` na fórmula.
 - **`SOBRE-MIM.md` fora do git**, por ser pessoal. O repositório há de ser público.
+- **Um PR por passo**, com o merge feito por mim depois de o ler. Alternativa: commits diretos no `main`, mais rápido, mas sem momento de revisão.
+- **GitHub Actions antes do resto da lógica**, para cada PR mostrar os testes a passar. Corre nos PRs e no `main`, não em todos os ramos, para não correr tudo a dobrar.
 
 ## Por decidir
 
