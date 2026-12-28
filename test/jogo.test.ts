@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LIMITES_NORMAIS, alterarResultado, comecar, marcar, novoJogo, resultado, retomar, tempoJogado, terminar, verTempo,
+  LIMITES_NORMAIS, alterarResultado, comecar, limitesPara, marcar, novoJogo, resultado, retomar, tempoJogado, terminar, verTempo,
   type Jogo, type Lado, type Limites,
 } from '../src/jogo.ts';
 import { quemSai } from '../src/quemSai.ts';
@@ -135,6 +135,11 @@ describe('Alterar o resultado depois do fim', () => {
 });
 
 describe('Jogo corrido', () => {
+  test('é o normal com 2 equipas; com 3 há limites', () => {
+    assert.equal(limitesPara(2), null);
+    assert.deepEqual(limitesPara(3), { golos: 2, minutos: 5 });
+  });
+
   test('não acaba por golos nem por tempo, só quando se termina', () => {
     let jogo = aJogar();
     for (let min = 1; min <= 9; min++) jogo = marcar(jogo, 'a', aos(min), null);

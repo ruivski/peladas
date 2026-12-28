@@ -97,6 +97,21 @@ describe('Tabela de jogadores', () => {
     assert.equal(outro.length, 3, 'nomes noutros alfabetos não se confundem');
   });
 
+  test('com 13, o jogo não conta para quem está de fora, mesmo que vá à baliza', () => {
+    const equipas = [['A1', 'A2', 'A3', 'A4', 'A5'], ['B1', 'B2', 'B3', 'B4'], ['C1', 'C2', 'C3', 'C4']];
+    const p = pelada(jogo(1, 2, 1, 0, { jogadores: { a: equipas[1]!, b: equipas[2]! } }));
+    assert.deepEqual(tabelaDeJogadores([p], 'golos').map((l) => l.nome).sort(), [...equipas[1]!, ...equipas[2]!]);
+  });
+
+  test('menos peladas jogadas só desempata na ordem por peladas', () => {
+    const so = (nome: string, golosA: number) => pelada(jogo(0, 1, golosA, 0, { jogadores: { a: [nome], b: [] } }));
+    // Ana e Zé: 1 vitória em 2 jogos cada. A Ana em 2 peladas, o Zé numa só.
+    const numaSo = pelada(...[1, 0].map((g) => jogo(0, 1, g, 0, { jogadores: { a: ['Zé'], b: [] } })));
+    const peladas = [so('Ana', 1), so('Ana', 0), numaSo];
+    assert.equal(tabelaDeJogadores(peladas, 'vitorias')[0]?.nome, 'Ana', 'empatados em tudo: por nome');
+    assert.equal(tabelaDeJogadores(peladas, 'peladasGanhas')[0]?.nome, 'Zé');
+  });
+
   test('ordena pela coluna escolhida e desempata sempre da mesma forma', () => {
     const so = (a: string, b: string, golosA: number, golosB: number, marcador?: string) =>
       pelada(jogo(0, 1, golosA, golosB, {

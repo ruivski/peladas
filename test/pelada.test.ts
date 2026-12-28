@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LIMITES_NORMAIS, resultado, tempoJogado, type Lado } from '../src/jogo.ts';
 import {
   acabarJogo, alterarResultado, anular, apitar, golo, foiAutogolo, jogosFeitos, mudarQuemComeca, novaPelada, pausar,
-  proximoJogo, quemMarcou, quemSaiDoJogo, trocarJogadores, verTempo, type Pelada,
+  proximoJogo, quemMarcou, quemSaiDoJogo, terminarPelada, trocarJogadores, verTempo, type Pelada,
 } from '../src/pelada.ts';
 import { golos, lados } from './ajuda.ts';
 
@@ -278,10 +278,37 @@ describe('Duas equipas', () => {
   });
 });
 
-test('terminar a pelada: o jogo acabado conta; a meio ou à espera do golo de ouro, não', () => {
+test('"Acabar jogo agora" aplica as mesmas regras a quem sai', () => {
+  const primeiro = apitar(novaPelada(TRES, LIMITES_NORMAIS), 0);
+  assert.equal(quemSaiDoJogo(acabarJogo(golo(primeiro, 'a', seg(10)), seg(20))), 1);
+  assert.equal(quemSaiDoJogo(acabarJogo(primeiro, seg(20))), 'golo-de-ouro');
+  const segundo = apitar(proximoJogo(jogar(novaPelada(TRES, LIMITES_NORMAIS), 0, 'a', 'a')), seg(1000));
+  assert.equal(quemSaiDoJogo(acabarJogo(segundo, seg(1010))), 0);
+});
+
+describe('Terminar a pelada', () => {
   const nova = novaPelada(TRES, LIMITES_NORMAIS);
-  assert.equal(jogosFeitos(golo(apitar(nova, 0), 'a', seg(10))).length, 0);
-  assert.equal(jogosFeitos(jogar(nova, 0)).length, 0);
-  assert.equal(jogosFeitos(jogar(nova, 0, 'a')).length, 1);
-  assert.equal(jogosFeitos(proximoJogo(jogar(nova, 0, 'a'))).length, 1);
+  const quantos = (p: Pelada, agora: number) => terminarPelada(p, seg(agora)).length;
+
+  test('a rodar: o jogo acabado conta; a meio ou à espera do golo de ouro, não', () => {
+    assert.equal(quantos(golo(apitar(nova, 0), 'a', seg(10)), 20), 0);
+    assert.equal(quantos(jogar(nova, 0), 400), 0);
+    assert.equal(quantos(jogar(nova, 0, 'a'), 400), 1);
+    assert.equal(quantos(proximoJogo(jogar(nova, 0, 'a')), 400), 1);
+  });
+
+  test('se o tempo já se tinha esgotado sem o ecrã ver, o jogo conta', () => {
+    assert.equal(quantos(golo(apitar(nova, 0), 'a', seg(10)), FIM + 60), 1);
+  });
+
+  test('2 equipas com limite: um jogo a meio também não conta', () => {
+    const p = apitar(proximoJogo(jogar(novaPelada(DUAS, LIMITES_NORMAIS), 0, 'a')), seg(1000));
+    assert.equal(quantos(golo(p, 'b', seg(1010)), 1020), 1);
+  });
+
+  test('corrido: conta com o resultado desse momento', () => {
+    const [feito] = terminarPelada(golo(apitar(novaPelada(DUAS, null), 0), 'b', seg(3000)), seg(3600));
+    assert.deepEqual(lados(feito!), ['b']);
+    assert.equal(quantos(novaPelada(DUAS, null), 10), 0, 'sem apito não houve jogo');
+  });
 });

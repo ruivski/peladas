@@ -85,4 +85,5 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
   - `ajuste = peso × max(0,135; 0,55 / (1 + jogos/15)) × (resultado - esperado)`
   - `jogos` é a soma dos pesos dos jogos anteriores do jogador, não a contagem: um corrido soma 3 a 5.
   - peso: 1 num jogo com limite; 3 a 5 num corrido, conforme a diferença de golos.
+- Nunca passam de 10 nem descem de 1.
 - São sempre recalculados a partir do histórico todo, nunca guardados.

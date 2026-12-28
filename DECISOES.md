@@ -30,7 +30,7 @@ Limites: jogadores sem dias maus, e os resultados foram gerados com a mesma fór
 - **TypeScript para a lógica.** Alternativas: JavaScript puro (zero dependências, sem verificação de tipos) ou Java (obrigava a ter servidor ou a repetir a lógica no browser). O jogo tem de correr no telemóvel, sem rede.
 - **Testes do próprio Node** em vez de Vitest. O Node 24 já corre testes em TypeScript, por isso o Vitest era uma peça a mais. Dependências, só de desenvolvimento: `typescript` e `@types/node`.
 - **Estado + ação → novo estado**, com funções puras. Alternativa: guardar todos os eventos e recalcular, melhor para ver o jogo em vários telemóveis, mas mais complexo e ainda sem necessidade.
-- **Corrigir na lógica nova os erros da referência**, em vez de os copiar. Estão listados em `A-SEGUIR.md`.
+- **Corrigir na lógica nova os erros da referência**, em vez de os copiar: trocas depois do fim, pausa contada ao anular, "foi engano" com o tempo esgotado e nomes perdidos na lista.
 - **Escrever em `REGRAS.md` o que só estava no código**: fim antecipado, 2 equipas com limite, trocas, jogadores de nível 8,5 ou mais e o significado de `jogos` na fórmula.
 - **`SOBRE-MIM.md` fora do git**, por ser pessoal. O repositório há de ser público.
 - **Um PR por passo**, com o merge feito por mim depois de o ler. Alternativa: commits diretos no `main`, mais rápido, mas sem momento de revisão.
@@ -51,6 +51,7 @@ Limites: jogadores sem dias maus, e os resultados foram gerados com a mesma fór
 - **Quem tem "?" na lista entra como os outros.** Alternativa: ficar em dúvida até alguém confirmar. Era mais um passo, sem necessidade, porque a lista só se cola quando já é a final.
 - **O sorteio das equipas entra como parâmetro.** Na app será sempre diferente; nos testes é repetível.
 - **O guarda-redes emprestado não fica registado** quando há equipas de 4. Alternativa: escolher na app quem foi à baliza em cada jogo, o que era mais um passo a meio da pelada, para um caso pouco comum. Mostra também que equilibrar pela média serve para 13 e 14.
+- **A fórmula dos níveis fica igual à da referência.** Só mudou de sítio. Qualquer alteração espera pela simulação (fase 4), para comparar antes e depois.
 
 ## Por decidir
 

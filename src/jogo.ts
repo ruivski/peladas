@@ -14,6 +14,11 @@ export type Limites = { golos: number; minutos: number } | null;
 
 export const LIMITES_NORMAIS: Limites = { golos: 2, minutos: 5 };
 
+/** Com 2 equipas joga-se corrido; com 3, a rodar com limites. Com 2 também se pode escolher pôr limite. */
+export function limitesPara(equipas: number): Limites {
+  return equipas > 2 ? LIMITES_NORMAIS : null;
+}
+
 /**
  * O relógio não anda sozinho: guarda o tempo já jogado e o instante em que começou a contar.
  * Todos os tempos são em milissegundos.
