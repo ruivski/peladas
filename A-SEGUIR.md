@@ -1,6 +1,6 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** passo 3, só a primeira parte: guardar quem marcou cada golo (e os autogolos) e contar pontos e desempates.
+**Próximo passo (cerca de 30 minutos):** passo 4, só a primeira parte: a fórmula dos níveis para um jogo, igual à da referência, com testes.
 
 Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos).
 
@@ -11,7 +11,7 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 - [x] 2a. O jogo: golos, tempo e fim do jogo.
 - [x] 2b. Alterar o resultado depois do fim.
 - [x] 2c. O jogo: golo de ouro, fila, pausa, anular e trocas.
-- [ ] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
+- [x] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
 - [ ] 4. Níveis: fórmula, pesos e recálculo do histórico.
 - [ ] 5. Lista do WhatsApp e equipas equilibradas.
 

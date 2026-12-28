@@ -4,7 +4,7 @@
 
 | Jogadores | Normal | Notas |
 |---|---|---|
-| 10 a 12 | 2 equipas, jogo corrido | Com 11 ou 12, quem está a mais fica de fora a rodar |
+| 10 a 12 | 2 equipas, jogo corrido | Cerca de uma hora. Com 11 ou 12, quem está a mais fica de fora a rodar |
 | 15 | 3 equipas de 5, a rodar | Cerca de hora e meia, muitos jogos curtos |
 
 A app escolhe sozinha, mas dá sempre para trocar o número de equipas e, com duas, pôr limite. Mais de 12 jogadores dá 3 equipas.
@@ -57,6 +57,13 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - 3 pontos por vitória, 1 por empate.
 - Desempate: diferença de golos, depois golos marcados. Tudo igual: ninguém ganha.
 - Ganha o conjunto de jogadores que fez pelo menos metade dos jogos dessa equipa.
+
+## Tabela de jogadores
+
+- Conta jogos, vitórias, empates, derrotas, golos e peladas ganhas em peladas jogadas.
+- A pelada a decorrer já conta para os jogos e os golos, mas só conta como pelada quando terminar.
+- Ordena-se por peladas ganhas, vitórias ou golos. Em caso de empate: menos peladas jogadas (só na ordem por peladas), mais vitórias por jogo, mais golos e, por fim, o nome.
+- O mesmo nome com ou sem acentos ou maiúsculas é o mesmo jogador.
 
 ## Golos
 
