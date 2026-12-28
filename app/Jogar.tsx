@@ -8,7 +8,7 @@ import { Corrigir } from './Corrigir.tsx';
 import { corDa, nomeDa } from './cores.ts';
 import { Folha } from './Folha.tsx';
 import { MudarJogadores } from './MudarJogadores.tsx';
-import { apito, prepararSom, useEcraAceso } from './telemovel.ts';
+import { buzina, prepararSom, useEcraAceso } from './telemovel.ts';
 import { ESPERA, useEspera } from './toques.ts';
 
 type Aberta = { tipo: 'mais' | 'jogadores' | 'corrigir' | 'terminar' | 'voltar-atras' } | { tipo: 'outro-golo'; lado: Lado } | null;
@@ -50,7 +50,7 @@ export function Jogar({ estado, pelada: p, mudar, visivel, aoTerminar }: {
       setAberta((a) => (a?.tipo === 'mais' || a?.tipo === 'voltar-atras' ? null : a));
     }
     faseAnterior.current = jogo.fase;
-    if (acabouAgora && Date.now() - ultimoAnular.current > ESPERA) apito();
+    if (acabouAgora && Date.now() - ultimoAnular.current > ESPERA) buzina();
   }, [jogo.fase]);
 
   const esperar = useEspera([jogo.fase, ouro, pausado, p.feitos.length, aberta?.tipo].join());
