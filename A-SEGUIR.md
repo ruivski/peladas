@@ -13,16 +13,16 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 - [x] 2c. O jogo: golo de ouro, fila, pausa, anular e trocas.
 - [x] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
 - [ ] 4. Níveis: fórmula, pesos e recálculo do histórico.
-- [ ] 5. Lista do WhatsApp e equipas equilibradas.
+- [x] 5. Lista do WhatsApp e equipas equilibradas.
 
 ## Para a fase 2 (ecrãs)
 
 - Botão "Alterar resultado" no ecrã de fim e no do golo de ouro: juntar ou tirar golos e, ao juntar, perguntar quem marcou.
 - Pedir confirmação quando "Anular" volta ao jogo anterior e o novo já começou ou acabou, porque esse jogo perde-se.
 
-## Erros da referência a corrigir na lógica nova
+## Erros da referência
 
-- Em listas sem "1.", nomes como "Rui Campos" e "Domingos" desaparecem, e "1 Tiago" fica com o número no nome (passo 5).
+Os quatro que encontrámos estão corrigidos na lógica nova. Falta ligá-la aos ecrãs, na fase 2.
 
 ## Fases
 

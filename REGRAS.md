@@ -13,6 +13,12 @@ Limite conhecido: com 13 ou 14 há equipas de 4 contra 5, e a média não compen
 
 Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." para os distinguir.
 
+## Lista do WhatsApp
+
+- Cola-se a lista final, por isso entram todos, também quem tem "?" (só com o nome). Se alguém afinal não for, tira-se à mão.
+- "10/12" são os certos e os possíveis. Nunca é um jogador.
+- Funciona com ou sem números à frente. Títulos, horas, emojis e vagas por preencher ignoram-se.
+
 ## A rodar (3 equipas)
 
 - O jogo acaba aos 2 golos ou aos 5 minutos (os dois valores são configuráveis).
