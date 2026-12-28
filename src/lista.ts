@@ -53,8 +53,9 @@ function linhasNumeradas(linhas: readonly string[]): string[] {
 }
 
 const PALAVRAS_DE_CONVERSA = new Set([
-  'pelada', 'futsal', 'jogo', 'campo', 'hoje', 'amanha', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado',
+  'pelada', 'pelado', 'futsal', 'jogo', 'campo', 'hoje', 'amanha', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado',
   'domingo', 'quem', 'alguem', 'falta', 'faltam', 'certos', 'confirmados',
+  'total', 'somos', 'jogadores', 'vagas',
 ]);
 
 /** Numa lista sem números: a linha é um título, uma hora ou uma pergunta, e não um nome? */

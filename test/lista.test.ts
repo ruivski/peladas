@@ -40,6 +40,13 @@ describe('Lista do WhatsApp', () => {
       ['Rui Campos', 'Domingos', 'Ana', 'Marco Quintas']);
   });
 
+  test('lista sem números com título a brincar, espaços a mais e o total no fim', () => {
+    assert.deepEqual(ler('Ficar pelado 22H', 'Ana', 'rui', 'Zé ', 'Inês', '', 'Total: 4'), ['Ana', 'rui', 'Zé', 'Inês']);
+    for (const total of ['Total 4', '*Total:* 4', 'Somos 4', '4 jogadores', 'Vagas: 2']) {
+      assert.deepEqual(ler('Ana', 'Rui', total), ['Ana', 'Rui'], total);
+    }
+  });
+
   test('lista sem números: ignora títulos, horas e perguntas', () => {
     assert.deepEqual(ler('Boas malta bora lá jogar', 'Terça às 21h', '21:30', 'Quem vem?', 'Vens mesmo jogar connosco?',
       'Confirmados', 'Suplentes:', '- Ana', '• Rui'), ['Ana', 'Rui']);
