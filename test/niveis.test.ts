@@ -36,12 +36,12 @@ describe('Níveis: ponto de partida', () => {
 describe('Níveis: diferença de golos', () => {
   test('valores certos num caso que se faz à mão', () => {
     // 1 contra 1, corrido, 10 golos de diferença. Os dois afastam-se o mesmo (x), um para cada lado:
-    // x/1,5² + 2,3 × (2 × 2,3x - 10)/14 = 0
-    const x = (2.3 * 10 / 14) / (1 / 2.25 + 2 * 2.3 ** 2 / 14);
+    // x/1² + 2,3 × (2 × 2,3x - 10)/14 = 0
+    const x = (2.3 * 10 / 14) / (1 + 2 * 2.3 ** 2 / 14);
     const nivel = calcularNiveis([corrido(['Ana'], ['Rui'], 10, 0)], {});
     perto(nivel('Ana'), 5 + x);
     perto(nivel('Rui'), 5 - x);
-    const y = (0.19 * 2 / 1.2) / (1 / 2.25 + 2 * 0.19 ** 2 / 1.2);
+    const y = (0.19 * 2 / 1.2) / (1 + 2 * 0.19 ** 2 / 1.2);
     perto(calcularNiveis([jogo(['Ana'], ['Rui'], 2, 0)], {})('Ana'), 5 + y);
   });
 

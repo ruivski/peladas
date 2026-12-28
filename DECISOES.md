@@ -88,7 +88,16 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **Service worker escrito à mão**, com cerca de 30 linhas. Alternativa: a biblioteca `vite-plugin-pwa`, que faz mais do que é preciso e seria outra dependência para manter.
 - **As versões novas só entram com a app em segundo plano ou ao abrir**, e nunca com uma pelada a decorrer. Alternativa: atualizar logo, que podia recarregar a página a meio de um golo.
 - **A cópia é um `.txt` com JSON lá dentro.** O Android não deixa partilhar ficheiros `.json`.
-- **Separar os jogadores de nível 7,5 ou mais**, em vez de 8,5. Com as notas do formulário, os melhores ficam perto de 8 e a regra nunca se aplicava. Com 8 só resultava até ao primeiro jogo perdido. Em peladas de 15 simuladas, com os três melhores presentes, dois deles ficavam juntos em 43% das vezes com 8,5, em 39% com 8 e em 7% com 7,5 (da 2.ª à 10.ª pelada), com as equipas igualmente equilibradas.
+- **Travão dos níveis a 1, em vez de 1,5:** os resultados mexem um pouco menos. As 16 respostas ao formulário concordam muito, por isso confia-se mais nelas. Diferença real entre a melhor e a pior equipa em 300 grupos inventados, da 21.ª à 40.ª pelada (menos é melhor):
+
+  | Níveis iniciais | Sem ajuste | 1,5 | 1 |
+  |---|---|---|---|
+  | Muito certos (falham 0,6) | 0,38 | 0,43 | 0,36 |
+  | Razoáveis (falham 1) | 0,56 | 0,49 | 0,48 |
+  | Fracos (falham 1,5) | 0,74 | 0,59 | 0,62 |
+
+  Contra: com níveis iniciais fracos demora mais a corrigir e, só com peladas de 15, acerta um pouco menos do que o sistema anterior (0,85 contra 0,87 ao fim de 40). A tabela de "Níveis novos" foi feita com 1,5. O grupo concordar não prova que acerte: a rever com peladas reais.
+- **Separar os jogadores de nível 7,5 ou mais**, em vez de 8,5. Com as notas do formulário, os melhores ficam perto de 8 e a regra nunca se aplicava. Com 8 só resultava até ao primeiro jogo perdido. Em peladas de 15 simuladas, com os três melhores presentes, dois deles ficavam juntos em 43% das vezes com 8,5, em 35% com 8 e em nenhuma com 7,5 (da 2.ª à 10.ª pelada, já com o travão a 1), com as equipas igualmente equilibradas.
 - **Níveis iniciais por formulário, com a média simples das notas.** Alternativa: descontar a quem dá sempre notas altas ou baixas. Em grupos inventados acertava o mesmo (0,90 contra 0,91 com 8 respostas), por isso ficou a conta que se explica numa frase. Com 8 respostas, a diferença real entre a melhor e a pior equipa de uma pelada de 15 desce de 1,2 níveis para 0,5, face a começarem todos em 5. São simulações, falta confirmar com peladas reais.
 - **Notas de 1 a 5 no formulário, uma pergunta por jogador.** De 1 a 10 acertava pouco mais (0,92 contra 0,90 com 8 respostas). Em tabela, a última coluna ficava escondida nos telemóveis.
 - **`src/` não conhece o browser.** Os tipos do ecrã só existem em `app/`, por isso usar o DOM na lógica dá erro de tipos.

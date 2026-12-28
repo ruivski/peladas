@@ -28,7 +28,8 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [x] Instalar no telemóvel, usar sem rede e publicação automática. Online em ruivski.github.io/peladas.
 - [x] Níveis à mão, de meio em meio, e a partir das respostas do formulário.
 - [x] Separar os jogadores de nível 7,5 ou mais, em vez de 8,5.
-- [ ] Decidir o travão em `src/niveis.ts` depois de umas peladas: 1,5 (agora) ou 1,0. Na simulação, com níveis iniciais muito certos, 1,5 piora um pouco as equipas (0,43 contra 0,36 de diferença real); com níveis fracos é ligeiramente melhor (0,59 contra 0,62).
+- [x] Travão dos níveis a 1, em vez de 1,5.
+- [ ] Ao fim de 10 a 15 peladas, confirmar o travão e o limite de 7,5 com os resultados verdadeiros.
 - [ ] Botão para desligar o ajuste pelos resultados, só se fizer falta.
 
 ## Fases
