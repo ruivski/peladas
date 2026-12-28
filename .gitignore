@@ -8,3 +8,6 @@ dados/
 
 # Contexto pessoal, não é para publicar
 SOBRE-MIM.md
+
+# Configuração local do Claude
+.claude/
