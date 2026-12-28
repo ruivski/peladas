@@ -155,6 +155,18 @@ describe('Pausa e anular', () => {
     assert.equal(quemSaiDoJogo(alterarResultado(p, ['b'])), 0);
   });
 
+  test('anular uma alteração repõe os golos, mas não dá tempo a mais ao jogo que tinha continuado', () => {
+    const doisZero = golo(golo(aJogar(), 'a', seg(60)), 'a', seg(120));
+    const reaberto = apitar(alterarResultado(doisZero, ['a']), seg(200));
+    const aMeio = anular(reaberto, seg(230));
+    assert.deepEqual(aMeio.jogo.golos, ['a', 'a']);
+    assert.equal(aMeio.jogo.fase, 'acabado');
+    assert.equal(tempoJogado(aMeio.jogo, seg(999)), seg(150));
+    const noFim = anular(verTempo(reaberto, seg(1000)), seg(1001));
+    assert.equal(tempoJogado(noFim.jogo, seg(1001)), seg(FIM));
+    assert.equal(alterarResultado(noFim, ['a']).jogo.fase, 'acabado');
+  });
+
   test('sem nada para anular, nada muda, e guarda no máximo 12 passos', () => {
     assert.deepEqual(anular(aJogar(), seg(5)), aJogar());
     let p = apitar(novaPelada(DUAS, null), 0);
@@ -182,6 +194,25 @@ describe('Trocar jogadores', () => {
     const fim = verTempo(golo(apitar(novaPelada(TRES, LIMITES_NORMAIS), 0), 'a', seg(60)), seg(FIM));
     const p = anular(troca(fim), seg(FIM + 5));
     assert.deepEqual(p.equipas[0], ['Flor', 'Beto']);
+    assert.deepEqual(p.jogadores?.a, ['Ana', 'Beto']);
+  });
+
+  test('quem jogou não muda por se anular ou alterar o resultado depois de uma troca', () => {
+    const fim = jogar(novaPelada(TRES, LIMITES_NORMAIS), 0, 'a');
+    const voltou = anular(troca(proximoJogo(fim)), seg(400));
+    assert.deepEqual(voltou.jogadores?.a, ['Ana', 'Beto']);
+    assert.deepEqual(alterarResultado(troca(fim), ['b']).jogadores?.a, ['Ana', 'Beto']);
+  });
+
+  test('se o jogo continuar depois de alterado, as trocas a meio contam', () => {
+    const fim = jogar(novaPelada(TRES, LIMITES_NORMAIS), 0, 'a', 'a');
+    const p = troca(apitar(alterarResultado(fim, ['a']), seg(400)));
+    assert.deepEqual(verTempo(p, seg(1000)).jogadores?.a, ['Flor', 'Beto']);
+  });
+
+  test('anular com o tempo esgotado sem o ecrã ter visto também regista quem jogou', () => {
+    const p = anular(golo(apitar(novaPelada(TRES, LIMITES_NORMAIS), 0), 'a', seg(60)), seg(FIM + 60));
+    assert.equal(p.jogo.fase, 'acabado');
     assert.deepEqual(p.jogadores?.a, ['Ana', 'Beto']);
   });
 

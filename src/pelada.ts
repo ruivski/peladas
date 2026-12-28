@@ -127,10 +127,15 @@ export function jogosFeitos(p: Pelada): readonly JogoFeito[] {
 export function anular(p: Pelada, agora: number): Pelada {
   const antes = p.anteriores.at(-1);
   if (antes === undefined) return p;
-  const relogio = antes.jogo.fase === 'a-jogar' ? p.jogo.relogio : antes.jogo.relogio;
+  const atual = verTempo(p, agora);
+  let { relogio } = antes.jogo;
+  if (antes.feitos.length === p.feitos.length) {
+    // É o mesmo jogo: fica o tempo de agora, parado se o jogo volta a estar acabado.
+    relogio = antes.jogo.fase === 'acabado' ? jogos.pausar(atual.jogo, agora).relogio : atual.jogo.relogio;
+  }
   // Se entretanto o tempo se esgotou, o jogo continua acabado, só que sem o que se anulou.
   const jogo = jogos.verTempo({ ...antes.jogo, relogio }, agora, p.limites);
-  const jogadores = jogo.fase === 'acabado' ? antes.jogadores ?? p.jogadores ?? emCampo(p.equipas, jogo) : null;
+  const jogadores = jogo.fase === 'acabado' ? antes.jogadores ?? atual.jogadores : null;
   return { ...p, ...antes, jogo, jogadores, anteriores: p.anteriores.slice(0, -1) };
 }
 

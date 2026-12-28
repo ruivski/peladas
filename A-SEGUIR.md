@@ -18,7 +18,7 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 ## Para a fase 2 (ecrãs)
 
 - Botão "Alterar resultado" no ecrã de fim e no do golo de ouro: juntar ou tirar golos e, ao juntar, perguntar quem marcou.
-- Pedir confirmação ao anular "Próximo jogo" se o jogo novo já começou, porque o tempo já jogado perde-se.
+- Pedir confirmação quando "Anular" volta ao jogo anterior e o novo já começou ou acabou, porque esse jogo perde-se.
 
 ## Erros da referência a corrigir na lógica nova
 
