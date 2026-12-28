@@ -19,6 +19,8 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 
 - Botão "Alterar resultado" no ecrã de fim e no do golo de ouro: juntar ou tirar golos e, ao juntar, perguntar quem marcou.
 - Escolher 2 ou 3 equipas e, com 2, pôr limite. Dar o nível de cada um, de meio em meio.
+- Botão para ligar e desligar o ajuste dos níveis pelos resultados: desligado, é calcular os níveis sem jogos.
+- Guardar a data de cada pelada: os níveis contam-se da mais antiga para a mais recente.
 - Textos para copiar para o grupo, iguais aos de agora e sem níveis.
 - Pedir confirmação quando "Anular" volta ao jogo anterior e o novo já começou ou acabou, porque esse jogo perde-se.
 
@@ -30,7 +32,7 @@ Os quatro que encontrámos estão corrigidos na lógica nova. Falta ligá-la aos
 
 Cada uma acaba com algo a funcionar.
 
-1. **Lógica separada e testada.** TypeScript e testes do Node. Passar `parse`, `balance`, `rate`, `rank`, `stats` e as regras de `finish`/`next` para funções puras. Cada linha de `REGRAS.md` tem um teste.
+1. **Lógica separada e testada.** TypeScript e testes do Node. Passar `parse`, `balance`, `rate`, `rank`, `stats` e as regras de `finish`/`next` para funções puras. Cada regra de `REGRAS.md` tem um teste, menos as que são só de ecrã.
 2. **App igual à atual**, em cima dessa lógica, a guardar no telemóvel. Instalável e a funcionar sem rede. Online num endereço meu.
 3. **Dados a sério.** Base de dados própria, com login. Os amigos veem a tabela sem ver os níveis.
 4. **Simulação no repositório**, reproduzível com um comando e com gráfico no README.
