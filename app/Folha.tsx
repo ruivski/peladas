@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
-import { useEspera } from './toques.ts';
+import { ESPERA_NA_FOLHA, useEspera } from './toques.ts';
 
 /**
  * Folha que sobe do fundo do ecrã, ao alcance do polegar. Fecha no botão, ao tocar fora, com Esc ou com o "voltar" do sistema.
@@ -9,7 +9,7 @@ export function Folha({ titulo, aoFechar, fechar = 'Voltar', presa = false, chil
   titulo: string; aoFechar: () => void; fechar?: string; presa?: boolean; children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const esperar = useEspera(titulo);
+  const esperar = useEspera(titulo, ESPERA_NA_FOLHA);
   useEffect(() => {
     const folha = ref.current!;
     folha.showModal();
