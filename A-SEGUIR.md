@@ -29,6 +29,8 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [x] Níveis à mão, de meio em meio, e a partir das respostas do formulário.
 - [x] Separar os jogadores de nível 7,5 ou mais, em vez de 8,5.
 - [x] Travão dos níveis a 1, em vez de 1,5.
+- [x] Perfil de cada jogador, a partir da tabela.
+- [ ] Ao fim de umas 10 peladas: no perfil, com quem ganha mais.
 - [ ] Ao fim de 10 a 15 peladas, confirmar o travão e o limite de 7,5 com os resultados verdadeiros.
 - [ ] Botão para desligar o ajuste pelos resultados, só se fizer falta.
 

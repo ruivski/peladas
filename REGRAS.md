@@ -82,6 +82,15 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - O mesmo nome com ou sem acentos ou maiúsculas é o mesmo jogador.
 - Dá para dizer que dois nomes são a mesma pessoa, e para os separar outra vez. Quem esteve na mesma pelada não pode ser a mesma pessoa.
 
+## Perfil do jogador
+
+- Abre-se ao tocar num nome da tabela. Mostra as últimas 5 peladas, vitórias, empates, derrotas, golos e a lista das peladas. Nunca mostra o nível.
+- V, E e D são da pelada, não de cada jogo, e as vitórias batem certo com a tabela.
+- Empate: a equipa dele ficou em primeiro, igual a outra nos pontos, na diferença de golos e nos golos marcados.
+- Um traço (–): a equipa ficou em primeiro, mas ele jogou menos de metade dos jogos dela. Não é vitória nem derrota.
+- Quem jogou por mais do que uma equipa aparece naquela em que jogou mais, a não ser que conte para a que ficou em primeiro.
+- Os golos da pelada a decorrer já contam, como na tabela.
+
 ## Golos
 
 - O golo de ouro conta para quem o marcou (lista de marcadores), mas não para o resultado do jogo.

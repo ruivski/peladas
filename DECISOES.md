@@ -88,6 +88,9 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **Service worker escrito à mão**, com cerca de 30 linhas. Alternativa: a biblioteca `vite-plugin-pwa`, que faz mais do que é preciso e seria outra dependência para manter.
 - **As versões novas só entram com a app em segundo plano ou ao abrir**, e nunca com uma pelada a decorrer. Alternativa: atualizar logo, que podia recarregar a página a meio de um golo.
 - **A cópia é um `.txt` com JSON lá dentro.** O Android não deixa partilhar ficheiros `.json`.
+- **Perfil do jogador calculado do histórico**, como a tabela: nada de novo guardado, e corrigir uma pelada antiga corrige o perfil. Um teste compara os dois em 60 peladas ao acaso.
+- **O perfil é um ecrã inteiro, não uma folha.** A lista de peladas cresce, e abrir uma pelada dentro de uma folha ficava apertado. Entra no histórico do browser, para o "voltar" do telemóvel o fechar em vez de sair da app.
+- **Desempates da pelada sem confronto direto.** No bota-fora as equipas não jogam todas o mesmo número de vezes entre si.
 - **"Baralhar" sorteia entre as divisões até 0,2 da melhor**, em vez de ficar sempre com a melhor. Com 10 jogadores só há 126 divisões (462 com 11 ou 12), e as 4000 tentativas encontravam sempre a mesma. Medido com 24 listas, 20 toques em cada e 3 jogos no histórico:
 
   | Jogadores | Divisões diferentes, antes | Depois | Diferença de média, antes | Depois |
