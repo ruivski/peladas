@@ -21,7 +21,10 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [x] Jogo com golos, pausa, anular, golo de ouro, alterar resultado e terminar.
 - [x] Tabela, e tudo guardado no telemóvel.
 - [ ] Textos para copiar para o grupo, iguais aos da referência e sem níveis.
-- [x] Ver e apagar peladas anteriores.
+- [x] Ver, corrigir e apagar peladas anteriores.
+- [x] Cópia de segurança num ficheiro.
+- [x] Juntar nomes da mesma pessoa.
+- [x] Alguém que chega ou se vai embora a meio.
 - [ ] Pôr online, instalar no telemóvel e usar sem rede.
 - [ ] Níveis à mão, de meio em meio, e um botão para ligar e desligar o ajuste pelos resultados. Até lá, todos começam em 5.
 - [ ] Níveis iniciais por formulário: importar as respostas do Google Forms. Sem se avaliar a si próprio, com "nunca joguei com ele" e com poucas respostas a valerem menos. Rever então o travão em `src/niveis.ts`.

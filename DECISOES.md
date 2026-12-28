@@ -80,6 +80,10 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **A tabela ordena-se ao tocar no título da coluna**, para cima ou para baixo. Substitui os dois botões que havia por cima dela.
 - **Toques protegidos:** dois golos em menos de 0,8 segundos contam como um, e sempre que os botões mudam de sítio os toques esperam 0,6 segundos. Sem isso, dois toques seguidos em "Terminar pelada" passavam por cima da confirmação.
 - **O estado inteiro guarda-se no telemóvel a cada mudança** (`localStorage`, em `app/guardar.ts`). Chega até haver base de dados. Se a app estiver aberta em duas janelas, vale o que foi guardado por último.
+- **Juntar nomes não altera os jogos.** Guarda-se à parte que "Tiago" é o "Tiago S.", e a troca faz-se ao ler. Alternativa: reescrever o histórico, mais simples, mas sem volta atrás se fosse engano.
+- **Repor uma cópia só junta o que falta.** Alternativa: substituir tudo, que podia apagar peladas mais recentes do que a cópia. O ficheiro é verificado antes de entrar.
+- **Corrigir um jogo antigo não refaz os seguintes.** Os jogos que se seguiram aconteceram mesmo, com aquelas equipas.
+- **Quem sai a meio conta no jogo em que estava.** Senão, numa pelada de 10, que é um só jogo, quem saísse 5 minutos antes ficava sem a pelada.
 - **`src/` não conhece o browser.** Os tipos do ecrã só existem em `app/`, por isso usar o DOM na lógica dá erro de tipos.
 
 ## Por decidir
