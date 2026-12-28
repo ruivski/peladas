@@ -1,6 +1,14 @@
 /** Os dois lados do campo: o lado diz sempre qual das duas equipas do jogo é. */
 export type Lado = 'a' | 'b';
 
+export type Golo = {
+  /** Lado para quem o golo conta. Num autogolo, é o adversário de quem o fez. */
+  lado: Lado;
+  /** `null` se ninguém sabe quem marcou, ou se foi autogolo. */
+  marcador: string | null;
+  autogolo: boolean;
+};
+
 /** Quando é que o jogo acaba sozinho. `null` é o jogo corrido: só acaba quando alguém o termina. */
 export type Limites = { golos: number; minutos: number } | null;
 
@@ -16,8 +24,8 @@ export type Jogo = {
   /** Número das equipas de cada lado. */
   a: number;
   b: number;
-  /** Lado que marcou cada golo, por ordem. O resultado conta-se daqui. */
-  golos: readonly Lado[];
+  /** Por ordem. O resultado conta-se daqui. */
+  golos: readonly Golo[];
   relogio: Relogio;
   fase: 'pronto' | 'a-jogar' | 'acabado';
   /** Porque acabou, ou `null` se ainda não acabou. Decide se o jogo pode continuar ao alterar o resultado. */
@@ -28,8 +36,13 @@ export function novoJogo(a: number, b: number): Jogo {
   return { a, b, golos: [], relogio: { jogado: 0, desde: null }, fase: 'pronto', acabouPor: null };
 }
 
-export function resultado(jogo: Jogo): Record<Lado, number> {
-  const a = jogo.golos.filter((lado) => lado === 'a').length;
+/** Um golo de que ainda não se sabe o marcador. */
+export function golo(lado: Lado): Golo {
+  return { lado, marcador: null, autogolo: false };
+}
+
+export function resultado(jogo: { golos: readonly Golo[] }): Record<Lado, number> {
+  const a = jogo.golos.filter((golo) => golo.lado === 'a').length;
   return { a, b: jogo.golos.length - a };
 }
 
@@ -75,7 +88,7 @@ export function verTempo(jogo: Jogo, agora: number, limites: Limites): Jogo {
  */
 export function marcar(jogo: Jogo, lado: Lado, agora: number, limites: Limites): Jogo {
   if (jogo.fase !== 'a-jogar') return jogo;
-  const comGolo: Jogo = { ...jogo, golos: [...jogo.golos, lado] };
+  const comGolo: Jogo = { ...jogo, golos: [...jogo.golos, golo(lado)] };
   if (chegouAosGolos(comGolo, limites)) {
     return acabar(comGolo, 'golos', Math.min(tempoJogado(jogo, agora), tempoLimite(limites)));
   }
@@ -86,7 +99,7 @@ export function marcar(jogo: Jogo, lado: Lado, agora: number, limites: Limites):
  * Corrige os golos de um jogo acabado, antes de se passar ao seguinte.
  * Se tinha acabado pelos golos e afinal não chegou lá, continua de onde ia, com o relógio parado.
  */
-export function alterarResultado(jogo: Jogo, golos: readonly Lado[], limites: Limites): Jogo {
+export function alterarResultado(jogo: Jogo, golos: readonly Golo[], limites: Limites): Jogo {
   if (jogo.fase !== 'acabado') return jogo;
   const corrigido: Jogo = { ...jogo, golos: [...golos] };
   if (jogo.acabouPor !== 'golos' || chegouAosGolos(corrigido, limites)) return corrigido;
