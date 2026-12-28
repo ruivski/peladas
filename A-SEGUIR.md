@@ -1,6 +1,6 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** passo 2 da fase 1, só a primeira parte: marcar golos e acabar o jogo aos 2 golos ou aos 5 minutos, com testes.
+**Próximo passo (cerca de 30 minutos):** segunda parte do passo 2: golo de ouro e fila. Ligar `jogo.ts` a `quemSai.ts` e criar o jogo seguinte.
 
 Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos).
 
@@ -8,7 +8,8 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 
 - [x] 1. Repositório e "quem sai".
 - [x] GitHub Actions a correr os testes em cada PR e no `main`.
-- [ ] 2. O jogo: golos, tempo, golo de ouro, fila, pausa e anular.
+- [x] 2a. O jogo: golos, tempo e fim do jogo.
+- [ ] 2b. O jogo: golo de ouro, fila, pausa, anular e trocas.
 - [ ] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
 - [ ] 4. Níveis: fórmula, pesos e recálculo do histórico.
 - [ ] 5. Lista do WhatsApp e equipas equilibradas.
