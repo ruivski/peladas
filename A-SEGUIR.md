@@ -1,10 +1,10 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** passo 4, só a primeira parte: a fórmula dos níveis para um jogo, igual à da referência, com testes.
+**Próximo passo (cerca de 30 minutos):** começar a fase 2. Escolher com que se fazem os ecrãs (2 opções e uma recomendação) e pôr o primeiro a funcionar: colar a lista e ver os nomes.
 
 Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos).
 
-## Fase 1, passo a passo
+## Fase 1, passo a passo (acabada)
 
 - [x] 1. Repositório e "quem sai".
 - [x] GitHub Actions a correr os testes em cada PR e no `main`.
@@ -12,12 +12,14 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 - [x] 2b. Alterar o resultado depois do fim.
 - [x] 2c. O jogo: golo de ouro, fila, pausa, anular e trocas.
 - [x] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
-- [ ] 4. Níveis: fórmula, pesos e recálculo do histórico.
+- [x] 4. Níveis: fórmula, pesos e recálculo do histórico.
 - [x] 5. Lista do WhatsApp e equipas equilibradas.
 
 ## Para a fase 2 (ecrãs)
 
 - Botão "Alterar resultado" no ecrã de fim e no do golo de ouro: juntar ou tirar golos e, ao juntar, perguntar quem marcou.
+- Escolher 2 ou 3 equipas e, com 2, pôr limite. Dar o nível de cada um, de meio em meio.
+- Textos para copiar para o grupo, iguais aos de agora e sem níveis.
 - Pedir confirmação quando "Anular" volta ao jogo anterior e o novo já começou ou acabou, porque esse jogo perde-se.
 
 ## Erros da referência
@@ -42,5 +44,5 @@ Exames no fim de janeiro: parar depois da fase 1 ou 2 é uma boa paragem.
 - O apito não toca se o ecrã bloquear.
 - O jogo a decorrer só existe no browser onde começou.
 - Quem está de fora a rodar conta como tendo feito o jogo todo.
-- A base de dados só funciona dentro do claude.ai. O histórico real está lá e terá de ser importado.
+- A base de dados só funciona dentro do claude.ai. O histórico real está lá e terá de ser importado. Os níveis mais antigos (`level`) estão de 1 a 5 e têm de ser convertidos, como em `base` na referência.
 - Nunca foi usada numa pelada real.
