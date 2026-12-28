@@ -6,7 +6,7 @@ Formato: o que se escolheu, alternativas, motivo.
 
 - **Colar a lista do WhatsApp** em vez de inscrições na app. Tirar o pessoal do grupo era a parte mais difícil.
 - **Equilibrar pela média**, não pela soma. O jogador a mais roda, por isso não há vantagem numérica. Chegou a estar pela soma e foi corrigido.
-- **Equipas por tentativa aleatória** (4000 divisões, fica a melhor) em vez de solução exata. Chega para 15 jogadores e dá equipas diferentes de cada vez.
+- **Equipas por tentativa aleatória** (4000 divisões, fica a melhor; revisto, agora sorteia entre as melhores, ver "Baralhar") em vez de solução exata. Chega para 15 jogadores e dá equipas diferentes de cada vez.
 - **Pontos totais** para decidir a pelada, em vez de média por jogo. Quem fica em campo joga mais, mas isso faz parte do bota-fora.
 - **Níveis recalculados do histórico.** Corrigir ou apagar um jogo corrige tudo, e mudar a fórmula não estraga dados.
 - **Corrido vale 3 a 5 jogos curtos** (já não se usa, ver "Níveis novos"). É uma escolha, não saiu de dados. Na simulação quase não melhora a ordem dos jogadores (0,63 contra 0,62 ao fim de 10 peladas); serve para os níveis mexerem a um ritmo parecido nos dois formatos.
@@ -88,6 +88,16 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **Service worker escrito à mão**, com cerca de 30 linhas. Alternativa: a biblioteca `vite-plugin-pwa`, que faz mais do que é preciso e seria outra dependência para manter.
 - **As versões novas só entram com a app em segundo plano ou ao abrir**, e nunca com uma pelada a decorrer. Alternativa: atualizar logo, que podia recarregar a página a meio de um golo.
 - **A cópia é um `.txt` com JSON lá dentro.** O Android não deixa partilhar ficheiros `.json`.
+- **"Baralhar" sorteia entre as divisões até 0,2 da melhor**, em vez de ficar sempre com a melhor. Com 10 jogadores só há 126 divisões (462 com 11 ou 12), e as 4000 tentativas encontravam sempre a mesma. Medido com 24 listas, 20 toques em cada e 3 jogos no histórico:
+
+  | Jogadores | Divisões diferentes, antes | Depois | Diferença de média, antes | Depois |
+  |---|---|---|---|---|
+  | 10 | 1,1 | 11,1 | 0,02 | 0,11 |
+  | 11 | 1,4 | 17,1 | 0,01 | 0,10 |
+  | 12 | 1,6 | 17,1 | 0,01 | 0,11 |
+  | 15 | 17,3 | 19,8 | 0,04 | 0,16 |
+
+  Alternativas: 0,3 dava só mais uma ou duas divisões e equipas cerca de 50% mais desequilibradas; 0,1 às vezes só dava duas divisões com 10 jogadores. Só entram divisões com a mesma diferença de jogadores de nível alto que a melhor, porque um a mais pesa menos do que a margem. Nunca ficaram juntos sem ser preciso.
 - **Travão dos níveis a 1, em vez de 1,5:** os resultados mexem um pouco menos. As 16 respostas ao formulário concordam muito, por isso confia-se mais nelas. Diferença real entre a melhor e a pior equipa em 300 grupos inventados, da 21.ª à 40.ª pelada (menos é melhor):
 
   | Níveis iniciais | Sem ajuste | 1,5 | 1 |

@@ -27,7 +27,7 @@ describe('Equipas equilibradas', () => {
     const [seis, cinco] = fazerEquipas(jogadores(11), 2, () => 5, sorteioCom(1)).map((e) => e.map(() => 5));
     assert.equal(desequilibrio([seis!, cinco!]), 0, 'todos iguais: 6 contra 5 já está equilibrado');
     const equipas = fazerEquipas(jogadores(11), 2, nivelDe, sorteioCom(2)).map((e) => media(e.map(nivelDe)));
-    assert.ok(Math.abs(equipas[0]! - equipas[1]!) < 0.15, `médias ${equipas}`);
+    assert.ok(Math.abs(equipas[0]! - equipas[1]!) <= 0.3, `médias ${equipas}`);
   });
 
   test('com 15, as três médias ficam próximas', () => {
@@ -47,6 +47,40 @@ describe('Equipas equilibradas', () => {
     assert.equal(desequilibrio([[7.5, 6], [6.75, 6.75]]), 1);
     assert.ok(Math.abs(desequilibrio([[5.1], [5]]) - 1) < 1e-9);
     assert.equal(desequilibrio([[7.25, 6.25], [6.75, 6.75]]), 0, 'abaixo de 7,5 não conta');
+  });
+
+  describe('Baralhar com 10 jogadores de níveis todos diferentes', () => {
+    // Só há uma divisão melhor do que todas as outras. Os dois primeiros são de nível alto.
+    const lista = [8.13, 7.71, 6.37, 5.92, 5.48, 4.86, 4.21, 3.67, 3.14, 2.59];
+    const nomes = jogadores(10);
+    const nivelDe = (nome: string) => lista[nomes.indexOf(nome)]!;
+    const vinte = Array.from({ length: 20 }, (_, i) => fazerEquipas(nomes, 2, nivelDe, sorteioCom(i + 1)));
+    const diferenca = (equipas: string[][]) => {
+      const [a, b] = equipas.map((e) => media(e.map(nivelDe)));
+      return Math.abs(a! - b!);
+    };
+
+    test('vinte toques dão várias divisões diferentes', () => {
+      const divisoes = new Set(vinte.map((equipas) => equipas.map((e) => [...e].sort().join()).sort().join(' | ')));
+      assert.ok(divisoes.size >= 5, `só ${divisoes.size}`);
+    });
+
+    test('os dois de nível alto nunca ficam juntos', () => {
+      for (const equipas of vinte) {
+        assert.deepEqual(equipas.map((e) => e.filter((n) => nivelDe(n) >= 7.5).length), [1, 1]);
+      }
+    });
+
+    test('nenhuma passa 0,2 de diferença na média em relação à melhor', () => {
+      // A melhor, vista em todas as divisões possíveis com um de nível alto de cada lado.
+      let melhor = Infinity;
+      for (let bits = 0; bits < 2 ** 10; bits++) {
+        const a = nomes.filter((_, i) => bits & (1 << i));
+        const b = nomes.filter((_, i) => !(bits & (1 << i)));
+        if (a.length === 5 && a.includes(nomes[0]!) !== a.includes(nomes[1]!)) melhor = Math.min(melhor, diferenca([a, b]));
+      }
+      for (const equipas of vinte) assert.ok(diferenca(equipas) <= melhor + 0.2 + 1e-9, `${diferenca(equipas)}`);
+    });
   });
 
   test('o mesmo sorteio dá as mesmas equipas; outro sorteio dá outras', () => {
