@@ -37,16 +37,16 @@ describe('Equipas equilibradas', () => {
     }
   });
 
-  test('com médias iguais, separa os jogadores de nível 8,5 ou mais', () => {
-    const niveis: Record<string, number> = { A: 9, B: 9, C: 5, D: 5, E: 5, F: 5, G: 1, H: 1 };
+  test('com médias iguais, separa os jogadores de nível 7,5 ou mais', () => {
+    const niveis: Record<string, number> = { A: 7.5, B: 7.5, C: 5, D: 5, E: 5, F: 5, G: 1, H: 1 };
     const equipas = fazerEquipas(Object.keys(niveis), 2, (n) => niveis[n]!, sorteioCom(3));
-    assert.deepEqual(equipas.map((e) => e.filter((n) => niveis[n]! >= 8.5).length), [1, 1]);
+    assert.deepEqual(equipas.map((e) => e.filter((n) => niveis[n]! >= 7.5).length), [1, 1]);
   });
 
   test('um jogador de nível alto a mais pesa como 0,1 de diferença na média', () => {
-    assert.equal(desequilibrio([[8.5, 5], [6.75, 6.75]]), 1);
+    assert.equal(desequilibrio([[7.5, 6], [6.75, 6.75]]), 1);
     assert.ok(Math.abs(desequilibrio([[5.1], [5]]) - 1) < 1e-9);
-    assert.equal(desequilibrio([[8.4, 5.1], [6.75, 6.75]]), 0, 'abaixo de 8,5 não conta');
+    assert.equal(desequilibrio([[7.25, 6.25], [6.75, 6.75]]), 0, 'abaixo de 7,5 não conta');
   });
 
   test('o mesmo sorteio dá as mesmas equipas; outro sorteio dá outras', () => {

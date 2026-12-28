@@ -1,6 +1,6 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** com 8 ou mais respostas ao formulário, descarregar o .csv, passá-lo para o telemóvel e abri-lo em Preparar, Níveis. Rever a lista e fazer a primeira pelada a sério.
+**Próximo passo (cerca de 30 minutos):** passar o .csv das respostas para o telemóvel, abri-lo em Preparar, Níveis, e fazer a primeira pelada a sério.
 
 Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erros de tipos), `npm run simular` (níveis).
 
@@ -27,7 +27,8 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [x] Alguém que chega ou se vai embora a meio.
 - [x] Instalar no telemóvel, usar sem rede e publicação automática. Online em ruivski.github.io/peladas.
 - [x] Níveis à mão, de meio em meio, e a partir das respostas do formulário.
-- [ ] Rever o travão em `src/niveis.ts` com as respostas verdadeiras: se o grupo concordar, os níveis iniciais merecem mais confiança.
+- [x] Separar os jogadores de nível 7,5 ou mais, em vez de 8,5.
+- [ ] Decidir o travão em `src/niveis.ts` depois de umas peladas: 1,5 (agora) ou 1,0. Na simulação, com níveis iniciais muito certos, 1,5 piora um pouco as equipas (0,43 contra 0,36 de diferença real); com níveis fracos é ligeiramente melhor (0,59 contra 0,62).
 - [ ] Botão para desligar o ajuste pelos resultados, só se fizer falta.
 
 ## Fases
