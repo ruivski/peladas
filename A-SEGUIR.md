@@ -1,6 +1,6 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** tornar o repositório público, ligar o Pages (Settings, Pages, Source: GitHub Actions), correr o workflow e instalar a app no telemóvel. Depois, o formulário dos níveis, antes da primeira pelada a sério.
+**Próximo passo (cerca de 30 minutos):** com 8 ou mais respostas ao formulário, descarregar o .csv, passá-lo para o telemóvel e abri-lo em Preparar, Níveis. Rever a lista e fazer a primeira pelada a sério.
 
 Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erros de tipos), `npm run simular` (níveis).
 
@@ -25,9 +25,10 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [x] Cópia de segurança num ficheiro.
 - [x] Juntar nomes da mesma pessoa.
 - [x] Alguém que chega ou se vai embora a meio.
-- [x] Instalar no telemóvel, usar sem rede e publicação automática. Falta ligar o Pages.
-- [ ] Níveis à mão, de meio em meio, e um botão para ligar e desligar o ajuste pelos resultados. Até lá, todos começam em 5.
-- [ ] Níveis iniciais por formulário: importar as respostas do Google Forms. Sem se avaliar a si próprio, com "nunca joguei com ele" e com poucas respostas a valerem menos. Rever então o travão em `src/niveis.ts`.
+- [x] Instalar no telemóvel, usar sem rede e publicação automática. Online em ruivski.github.io/peladas.
+- [x] Níveis à mão, de meio em meio, e a partir das respostas do formulário.
+- [ ] Rever o travão em `src/niveis.ts` com as respostas verdadeiras: se o grupo concordar, os níveis iniciais merecem mais confiança.
+- [ ] Botão para desligar o ajuste pelos resultados, só se fizer falta.
 
 ## Fases
 
@@ -35,7 +36,7 @@ Cada uma acaba com algo a funcionar.
 
 1. **Lógica separada e testada.** TypeScript e testes do Node. Passar `parse`, `balance`, `rate`, `rank`, `stats` e as regras de `finish`/`next` para funções puras. Cada regra de `REGRAS.md` tem um teste, menos as que são só de ecrã.
 2. **App igual à atual**, em cima dessa lógica, a guardar no telemóvel. Instalável e a funcionar sem rede. Online num endereço meu.
-3. **Dados a sério.** Base de dados própria, com login. Os amigos veem a tabela sem ver os níveis.
+3. **Dados a sério.** Base de dados própria, com login. Os amigos veem a tabela sem ver os níveis. Ideia a decidir: cada pessoa que regista tem a sua conta, para outro poder iniciar a pelada quando eu falto, e os restantes só consultam.
 4. **Simulação no repositório**, reproduzível com um comando (`npm run simular`, já feito) e com gráfico no README (falta).
 5. **Validação com peladas reais.** O modelo adivinha melhor do que dizer sempre 50/50? E do que os níveis dados à mão? Acertar também `golosPorNivel` e `variancia` em `src/niveis.ts`.
 6. **README** com o problema, a arquitetura, os resultados e os limites.
