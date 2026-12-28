@@ -36,7 +36,14 @@ Limites: jogadores sem dias maus, e os resultados foram gerados com a mesma fór
 - **Um PR por passo**, com o merge feito por mim depois de o ler. Alternativa: commits diretos no `main`, mais rápido, mas sem momento de revisão.
 - **GitHub Actions antes do resto da lógica**, para cada PR mostrar os testes a passar. Corre nos PRs e no `main`, não em todos os ramos, para não correr tudo a dobrar.
 - **O resultado conta-se da lista de golos**, em vez de guardar os dois números à parte como na referência. Assim nunca podem discordar.
-- **Um golo depois de o tempo acabar não conta.** Na referência ainda contava se fosse tocado antes de o ecrã dar pelo fim (até 0,2 segundos, ou mais ao desbloquear o telemóvel). Agora decide o relógio, não o ecrã.
+- **Um golo depois de o tempo acabar não conta** (revisto a 28 de dezembro, ver abaixo). Na referência ainda contava se fosse tocado antes de o ecrã dar pelo fim (até 0,2 segundos, ou mais ao desbloquear o telemóvel). Agora decide o relógio, não o ecrã.
+
+## 28 de dezembro de 2026, depois de pensar em quem usa o telemóvel
+
+- **Alterar o resultado depois do fim**, em vez de deixar o relógio decidir sozinho. Quem tem o telemóvel é a equipa de fora, que às vezes está distraída e só marca o golo depois do apito. Alternativas: um botão só para o golo atrasado (não resolvia os golos marcados por engano) ou deixar o marcador ativo depois do fim (um toque sem querer mudava o resultado, e confundia-se com o golo de ouro).
+- **Um golo tocado com o tempo já esgotado conta, se o ecrã ainda mostrava o jogo.** Substitui a decisão de 27 de dezembro: a hora do toque não é a hora do golo. Se for engano, altera-se o resultado.
+- **O empate no primeiro jogo passa logo ao golo de ouro**, com "Alterar resultado" à mão. Alternativa: confirmar primeiro o resultado, que obrigava a mais um toque sempre, por causa de um caso raro.
+- **O jogo guarda porque acabou** (golos, tempo ou pedido). Sem isso, não se sabia se continua quando se tira um golo.
 
 ## Por decidir
 

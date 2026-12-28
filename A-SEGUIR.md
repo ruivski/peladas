@@ -1,6 +1,6 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** segunda parte do passo 2: golo de ouro e fila. Ligar `jogo.ts` a `quemSai.ts` e criar o jogo seguinte.
+**Próximo passo (cerca de 30 minutos):** passo 2c, só a primeira parte: golo de ouro e fila. Ligar `jogo.ts` a `quemSai.ts` e criar o jogo seguinte.
 
 Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos).
 
@@ -9,10 +9,15 @@ Para ver o que já existe: `npm test` (regras) e `npm run tipos` (erros de tipos
 - [x] 1. Repositório e "quem sai".
 - [x] GitHub Actions a correr os testes em cada PR e no `main`.
 - [x] 2a. O jogo: golos, tempo e fim do jogo.
-- [ ] 2b. O jogo: golo de ouro, fila, pausa, anular e trocas.
+- [x] 2b. Alterar o resultado depois do fim.
+- [ ] 2c. O jogo: golo de ouro, fila, pausa, anular e trocas.
 - [ ] 3. Quem ganha a pelada: pontos, desempates, plantel e marcadores.
 - [ ] 4. Níveis: fórmula, pesos e recálculo do histórico.
 - [ ] 5. Lista do WhatsApp e equipas equilibradas.
+
+## Para a fase 2 (ecrãs)
+
+- Botão "Alterar resultado" no ecrã de fim e no do golo de ouro: juntar ou tirar golos e, ao juntar, perguntar quem marcou.
 
 ## Erros da referência a corrigir na lógica nova
 

@@ -18,7 +18,7 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - O jogo acaba aos 2 golos ou aos 5 minutos (os dois valores são configuráveis).
 - Com vencedor, incluindo 1-0 aos 5 minutos, sai quem perdeu.
 - Empate aos 5 minutos: sai a equipa que está há mais tempo em campo.
-- Empate no primeiro jogo do dia: golo de ouro só para ver quem fica. Conta como empate na tabela.
+- Empate no primeiro jogo do dia: passa logo ao golo de ouro, só para ver quem fica. Conta como empate na tabela.
 - Quem sai vai para o fim da fila.
 - "Acabar jogo agora" aplica as mesmas regras, mesmo antes dos 5 minutos.
 - Ao terminar a pelada, um jogo a meio não conta.
@@ -32,6 +32,13 @@ Dois nomes iguais na lista contam como um só, com aviso. Escreve-se "Tiago S." 
 - Acaba aos mesmos golos ou minutos que a rodar, mas ninguém sai: jogam sempre as mesmas duas.
 - Empate fica empate, sem golo de ouro.
 - Ao terminar a pelada, um jogo a meio não conta.
+
+## Alterar o resultado
+
+- Quem está de fora trata do telemóvel e pode tocar tarde. Por isso, depois do fim e até "Próximo jogo", dá para alterar o resultado: conta o que aconteceu antes do apito, não a hora do toque. A app volta a decidir quem sai.
+- Também dá durante o golo de ouro. Se afinal não havia empate, o golo de ouro deixa de contar.
+- Um golo tocado enquanto o ecrã ainda mostra o jogo conta, mesmo que o tempo já se tenha esgotado.
+- Se o jogo acabou aos golos e afinal não chegou lá, continua de onde ia, com o relógio parado até se retomar. Se o tempo já se esgotou, ou se alguém o acabou, continua acabado.
 
 ## Trocar jogadores
 
