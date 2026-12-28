@@ -63,7 +63,9 @@ export type LinhaJogador = {
   golos: number;
 };
 
-export type Ordem = 'vitorias' | 'golos';
+export type Coluna = 'vitorias' | 'peladas' | 'golos';
+/** `crescente` põe primeiro quem tem menos. */
+export type Ordem = { coluna: Coluna; crescente: boolean };
 
 /** Tabela de jogadores de uma ou mais peladas. Da que está a decorrer só contam os golos. */
 export function tabelaDeJogadores(peladas: readonly PeladaJogada[], ordem: Ordem): LinhaJogador[] {
@@ -91,9 +93,10 @@ export function tabelaDeJogadores(peladas: readonly PeladaJogada[], ordem: Ordem
   return [...linhas.values()].sort((x, y) => compararJogadores(x, y, ordem));
 }
 
-/** Pela coluna escolhida. Em caso de empate: mais vitórias, menos peladas jogadas, mais golos, nome. */
+/** Pela coluna escolhida. O desempate é sempre o mesmo, para cima ou para baixo: mais vitórias, menos peladas jogadas, mais golos, nome. */
 function compararJogadores(x: LinhaJogador, y: LinhaJogador, ordem: Ordem): number {
-  return y[ordem] - x[ordem]
+  const { coluna, crescente } = ordem;
+  return (crescente ? x[coluna] - y[coluna] : y[coluna] - x[coluna])
     || y.vitorias - x.vitorias
     || x.peladas - y.peladas
     || y.golos - x.golos

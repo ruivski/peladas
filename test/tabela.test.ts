@@ -2,8 +2,11 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { type Golo, type Lado } from '../src/jogo.ts';
 import { apitar, golo, jogosComOAtual, jogosFeitos, novaPelada, quemMarcou, type JogoFeito } from '../src/pelada.ts';
-import { classificacao, tabelaDeJogadores, vencedor, type PeladaJogada } from '../src/tabela.ts';
+import { classificacao, tabelaDeJogadores, vencedor, type Ordem, type PeladaJogada } from '../src/tabela.ts';
 import { golos } from './ajuda.ts';
+
+const VITORIAS: Ordem = { coluna: 'vitorias', crescente: false };
+const GOLOS: Ordem = { coluna: 'golos', crescente: false };
 
 const EQUIPAS = [['Ana', 'Beto'], ['Caio', 'Duda'], ['Edu', 'Flor']];
 
@@ -62,7 +65,7 @@ describe('Quem ganha a pelada', () => {
 
 describe('Tabela de jogadores', () => {
   const linha = (nome: string, ...peladas: PeladaJogada[]) =>
-    tabelaDeJogadores(peladas, 'golos').find((l) => l.nome === nome);
+    tabelaDeJogadores(peladas, GOLOS).find((l) => l.nome === nome);
 
   test('o golo de ouro conta para quem o marcou', () => {
     const p = pelada(jogo(0, 1, 0, 0, { golos: [de('a', 'Ana'), de('b', 'Caio')], ouro: de('a', 'Ana') }));
@@ -72,7 +75,7 @@ describe('Tabela de jogadores', () => {
   test('autogolos e golos sem marcador não contam para ninguém', () => {
     const autogolo: Golo = { lado: 'a', marcador: null, autogolo: true };
     const p = pelada(jogo(0, 1, 0, 0, { golos: [autogolo, ...golos('a')] }));
-    const tabela = tabelaDeJogadores([p], 'golos');
+    const tabela = tabelaDeJogadores([p], GOLOS);
     assert.deepEqual(tabela.map((l) => l.golos), [0, 0, 0, 0]);
     assert.equal(classificacao(p.jogos, 3)[0]?.marcados, 2, 'mas contam para a equipa');
   });
@@ -89,7 +92,7 @@ describe('Tabela de jogadores', () => {
   });
 
   test('numa pelada empatada em tudo, ninguém fica com a vitória', () => {
-    assert.deepEqual(tabelaDeJogadores([pelada(jogo(0, 1, 1, 1))], 'vitorias').map((l) => l.vitorias), [0, 0, 0, 0]);
+    assert.deepEqual(tabelaDeJogadores([pelada(jogo(0, 1, 1, 1))], VITORIAS).map((l) => l.vitorias), [0, 0, 0, 0]);
   });
 
   test('da pelada a decorrer só contam os golos', () => {
@@ -108,29 +111,40 @@ describe('Tabela de jogadores', () => {
   test('o mesmo nome com ou sem acento é o mesmo jogador', () => {
     const com = (nome: string) => pelada(jogo(0, 1, 1, 0, { jogadores: { a: [nome], b: ['Caio'] } }));
     assert.equal(linha('Zé Tó', com('Zé Tó'), com('ze to '))?.peladas, 2);
-    const outro = tabelaDeJogadores([com('Лев'), com('Иван')], 'golos');
+    const outro = tabelaDeJogadores([com('Лев'), com('Иван')], GOLOS);
     assert.equal(outro.length, 3, 'nomes noutros alfabetos não se confundem');
   });
 
   test('com 13, o jogo não conta para quem está de fora, mesmo que vá à baliza', () => {
     const equipas = [['A1', 'A2', 'A3', 'A4', 'A5'], ['B1', 'B2', 'B3', 'B4'], ['C1', 'C2', 'C3', 'C4']];
     const p = pelada(jogo(1, 2, 1, 0, { jogadores: { a: equipas[1]!, b: equipas[2]! } }));
-    assert.deepEqual(tabelaDeJogadores([p], 'golos').map((l) => l.nome).sort(), [...equipas[1]!, ...equipas[2]!]);
+    assert.deepEqual(tabelaDeJogadores([p], GOLOS).map((l) => l.nome).sort(), [...equipas[1]!, ...equipas[2]!]);
   });
 
   test('ordena por vitórias ou por golos', () => {
     const p = [pelada(jogo(0, 1, 0, 0, { golos: [de('a', 'Ana'), de('b', 'Caio'), de('b', 'Caio'), de('a', 'Ana'), de('a', 'Beto')] })),
       pelada(jogo(0, 1, 0, 0, { golos: [de('b', 'Caio'), de('a', 'Ana'), de('a', 'Beto')] }))];
-    assert.deepEqual(tabelaDeJogadores(p, 'vitorias').map((l) => l.nome), ['Ana', 'Beto', 'Caio', 'Duda']);
-    assert.deepEqual(tabelaDeJogadores(p, 'golos').map((l) => l.nome), ['Ana', 'Caio', 'Beto', 'Duda']);
+    assert.deepEqual(tabelaDeJogadores(p, VITORIAS).map((l) => l.nome), ['Ana', 'Beto', 'Caio', 'Duda']);
+    assert.deepEqual(tabelaDeJogadores(p, GOLOS).map((l) => l.nome), ['Ana', 'Caio', 'Beto', 'Duda']);
+  });
+
+  test('ordena por peladas jogadas, e qualquer coluna também do menor para o maior', () => {
+    const so = (a: string, b: string) => pelada(jogo(0, 1, 1, 0, { jogadores: { a: [a], b: [b] } }));
+    // Peladas: Rui 3, Ana 2, Eva 1. Vitórias: Ana 2, Rui 1, Eva 0.
+    const p = [so('Ana', 'Rui'), so('Ana', 'Rui'), so('Rui', 'Eva')];
+    const nomes = (ordem: Ordem) => tabelaDeJogadores(p, ordem).map((l) => l.nome);
+    assert.deepEqual(nomes({ coluna: 'peladas', crescente: false }), ['Rui', 'Ana', 'Eva']);
+    assert.deepEqual(nomes({ coluna: 'peladas', crescente: true }), ['Eva', 'Ana', 'Rui']);
+    assert.deepEqual(nomes({ coluna: 'vitorias', crescente: true }), ['Eva', 'Rui', 'Ana']);
+    assert.deepEqual(nomes({ coluna: 'golos', crescente: true }), ['Ana', 'Rui', 'Eva'], 'empatados: o desempate não se inverte');
   });
 
   test('empatados: mais vitórias, depois menos peladas, depois mais golos, depois o nome', () => {
     const so = (a: string, b: string, ...g: Golo[]) => pelada(jogo(0, 1, 0, 0, { golos: g, jogadores: { a: [a], b: [b] } }));
-    const nomes = (ordem: 'vitorias' | 'golos', ...p: PeladaJogada[]) => tabelaDeJogadores(p, ordem).map((l) => l.nome);
-    assert.deepEqual(nomes('golos', so('Rui', 'Eva', ...golos('a'))), ['Rui', 'Eva'], 'mais vitórias');
-    assert.deepEqual(nomes('vitorias', so('Ana', 'Rui'), so('Ana', 'Rui'), so('Zé', 'Rui')), ['Zé', 'Ana', 'Rui'], 'menos peladas');
-    assert.deepEqual(nomes('vitorias', so('Ana', 'Zé', de('b', 'Zé'), ...golos('a'))), ['Zé', 'Ana'], 'mais golos');
-    assert.deepEqual(nomes('vitorias', so('Rui', 'Eva')), ['Eva', 'Rui'], 'por nome');
+    const nomes = (ordem: Ordem, ...p: PeladaJogada[]) => tabelaDeJogadores(p, ordem).map((l) => l.nome);
+    assert.deepEqual(nomes(GOLOS, so('Rui', 'Eva', ...golos('a'))), ['Rui', 'Eva'], 'mais vitórias');
+    assert.deepEqual(nomes(VITORIAS, so('Ana', 'Rui'), so('Ana', 'Rui'), so('Zé', 'Rui')), ['Zé', 'Ana', 'Rui'], 'menos peladas');
+    assert.deepEqual(nomes(VITORIAS, so('Ana', 'Zé', de('b', 'Zé'), ...golos('a'))), ['Zé', 'Ana'], 'mais golos');
+    assert.deepEqual(nomes(VITORIAS, so('Rui', 'Eva')), ['Eva', 'Rui'], 'por nome');
   });
 });

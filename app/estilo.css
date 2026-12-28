@@ -64,6 +64,22 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { padding: 10px 4px; text-align: right; border-bottom: 1px solid #ffffff55; }
 th { font-weight: 500; font-size: .85rem; }
 th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
+.ordenavel th { padding: 0; }
+.ordenavel th:first-child { padding-left: 4px; }
+.ordenavel th button { padding: 6px 4px; border-radius: 4px; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+.ordenavel [aria-sort] button { font-weight: 700; text-decoration: none; }
+.ordenavel th span { font-size: .7em; margin-left: 4px; }
+.pelada { border-top: 1px solid #ffffff55; }
+.pelada[open] { padding-bottom: 16px; }
+.pelada > :not(summary) { margin-bottom: 10px; }
+.pelada summary { justify-content: space-between; gap: 12px; text-decoration: none; min-height: 56px; }
+.pelada summary > :first-child::first-letter { text-transform: uppercase; }
+.pelada h2 { font-size: 1.05rem; margin-top: 18px; }
+.jogos { list-style: none; margin: 0; padding: 0; }
+.jogos li { padding: 10px 0; border-bottom: 1px solid #ffffff55; }
+.placar { display: grid; grid-template-columns: 1fr 4rem 1fr; text-align: center; align-items: start; }
+.placar strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.marcadores { font-size: .9rem; margin-top: 4px; text-align: center; overflow-wrap: anywhere; }
 .ganhou { padding: 14px; border: 2px solid var(--linha); border-radius: 8px; }
 .ganhou[style] { background: var(--colete); color: var(--texto); border-color: transparent; }
 .ganhou strong { display: block; font-size: 1.3rem; }

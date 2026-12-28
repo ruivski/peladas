@@ -18,7 +18,7 @@ const outroLado = (lado: Lado): Lado => (lado === 'a' ? 'b' : 'a');
 const ENTRE_GOLOS = 800;
 
 export function Jogar({ pelada: p, mudar, visivel, aoTerminar }: {
-  pelada: Pelada; mudar: Mudar; visivel: boolean; aoTerminar: () => void;
+  pelada: Pelada; mudar: Mudar; visivel: boolean; aoTerminar: (ficouGuardada: boolean) => void;
 }) {
   const [aberta, setAberta] = useState<Aberta>(null);
   const agora = useAgora(p.jogo.relogio.desde !== null);
@@ -171,7 +171,11 @@ export function Jogar({ pelada: p, mudar, visivel, aoTerminar }: {
       {aberta?.tipo === 'terminar' && (
         <Folha titulo="Terminar a pelada?" aoFechar={fechar} fechar="Continuar a jogar">
           <p>{avisoAoTerminar(p)}</p>
-          <button className="cheio" onClick={() => { mudar((e) => guardarPelada(e, Date.now())); aoTerminar(); }}>Terminar pelada</button>
+          <button className="cheio" onClick={() => {
+            const instante = Date.now();
+            mudar((e) => guardarPelada(e, instante));
+            aoTerminar(regras.terminarPelada(p, instante).length > 0);
+          }}>Terminar pelada</button>
         </Folha>
       )}
     </main>
