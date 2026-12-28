@@ -84,6 +84,10 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **Repor uma cópia só junta o que falta.** Alternativa: substituir tudo, que podia apagar peladas mais recentes do que a cópia. O ficheiro é verificado antes de entrar.
 - **Corrigir um jogo antigo não refaz os seguintes.** Os jogos que se seguiram aconteceram mesmo, com aquelas equipas.
 - **Quem sai a meio conta no jogo em que estava.** Senão, numa pelada de 10, que é um só jogo, quem saísse 5 minutos antes ficava sem a pelada.
+- **Publicar no GitHub Pages, com o repositório público.** Alternativa: Cloudflare, que deixava o código privado mas pedia outra conta. O projeto é para mostrar, e assim fica tudo no mesmo sítio.
+- **Service worker escrito à mão**, com cerca de 30 linhas. Alternativa: a biblioteca `vite-plugin-pwa`, que faz mais do que é preciso e seria outra dependência para manter.
+- **As versões novas só entram com a app em segundo plano ou ao abrir**, e nunca com uma pelada a decorrer. Alternativa: atualizar logo, que podia recarregar a página a meio de um golo.
+- **A cópia é um `.txt` com JSON lá dentro.** O Android não deixa partilhar ficheiros `.json`.
 - **`src/` não conhece o browser.** Os tipos do ecrã só existem em `app/`, por isso usar o DOM na lógica dá erro de tipos.
 
 ## Por decidir

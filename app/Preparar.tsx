@@ -3,7 +3,10 @@ import {
   baralhar, chegamPara, colarLista, comecarPelada, escolherEquipas, mudarLimites, tirarNome, trocarAntes, type Estado,
 } from '../src/estado.ts';
 import { LIMITES_NORMAIS } from '../src/jogo.ts';
+import { textoDasEquipas } from '../src/textos.ts';
 import { Coletes } from './Coletes.tsx';
+import { Copiar } from './Copiar.tsx';
+import { nomeDa } from './cores.ts';
 import type { Mudar } from './App.tsx';
 import { prepararSom } from './telemovel.ts';
 
@@ -56,6 +59,7 @@ export function Preparar({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
           </div>
         )}
         <Coletes equipas={equipas} aoTrocar={(um, outro) => mudar((e) => trocarAntes(e, um, outro))} />
+        <Copiar texto={() => textoDasEquipas(equipas, nomeDa)}>Copiar equipas para o grupo</Copiar>
       </>}
 
       {nomes.length > 0 && (

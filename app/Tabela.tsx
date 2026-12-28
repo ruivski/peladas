@@ -3,8 +3,10 @@ import { comNomesCertos } from '../src/alcunhas.ts';
 import { historicoCerto, type Estado } from '../src/estado.ts';
 import { jogosComOAtual, jogosFeitos } from '../src/pelada.ts';
 import { tabelaDeJogadores, type Coluna, type Ordem } from '../src/tabela.ts';
+import { textoDaTabela } from '../src/textos.ts';
 import type { Mudar } from './App.tsx';
 import { Classificacao } from './Classificacao.tsx';
+import { Copiar } from './Copiar.tsx';
 import { JuntarNomes } from './JuntarNomes.tsx';
 
 const COLUNAS: readonly { coluna: Coluna; titulo: string }[] = [
@@ -50,6 +52,7 @@ export function Tabela({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
             </tbody>
           </table>
           <p className="ajuda">Uma vitória é uma pelada ganha. Toca no título de uma coluna para ordenar.</p>
+          <Copiar texto={() => textoDaTabela(linhas)}>Copiar tabela para o grupo</Copiar>
           <button className="contorno" onClick={() => setAJuntar(true)}>Juntar nomes da mesma pessoa</button>
           {aJuntar && <JuntarNomes estado={estado} nomes={linhas.map((l) => l.nome)} mudar={mudar} aoFechar={() => setAJuntar(false)} />}
         </>}

@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { presentes } from '../src/alcunhas.ts';
 import { apagarPelada, corrigirJogo, corrigirPelada, historicoCerto, type Correcao, type Estado, type PeladaGuardada } from '../src/estado.ts';
+import { copiaDeUma } from '../src/copia.ts';
 import type { Golo } from '../src/jogo.ts';
 import { resultado } from '../src/jogo.ts';
 import type { JogoFeito } from '../src/pelada.ts';
 import { classificacao, vencedor } from '../src/tabela.ts';
+import { textoDaPelada } from '../src/textos.ts';
 import type { Mudar } from './App.tsx';
 import { Classificacao } from './Classificacao.tsx';
 import { Copia } from './Copia.tsx';
+import { Copiar } from './Copiar.tsx';
 import { corDa, nomeDa } from './cores.ts';
 import { Corrigir } from './Corrigir.tsx';
 import { Folha } from './Folha.tsx';
+import { diaDoFicheiro, enviarFicheiro } from './partilhar.ts';
 
 /** As peladas que já acabaram, da mais recente para a mais antiga. A última vem aberta. */
 export function Historico({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
@@ -41,9 +45,10 @@ export function Historico({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
   );
 }
 
-function Pelada({ pelada: { quando, equipas, jogos }, aberta, aoApagar, aoCorrigir }: {
+function Pelada({ pelada, aberta, aoApagar, aoCorrigir }: {
   pelada: PeladaGuardada; aberta: boolean; aoApagar: () => void; aoCorrigir: (indice: number) => void;
 }) {
+  const { quando, equipas, jogos } = pelada;
   const linhas = classificacao(jogos, equipas);
   const primeira = vencedor(linhas);
   return (
@@ -53,12 +58,15 @@ function Pelada({ pelada: { quando, equipas, jogos }, aberta, aoApagar, aoCorrig
         {primeira === null ? <span>Empate</span> : <span className="faixa" style={corDa(primeira.equipa)}>{nomeDa(primeira.equipa)}</span>}
       </summary>
       <Classificacao jogos={jogos} equipas={equipas} terminada />
+      <Copiar texto={() => textoDaPelada(pelada, diaCurto(quando), nomeDa)}>Copiar para o grupo</Copiar>
       <h2>Equipas</h2>
       {linhas.map((l) => (
         <p key={l.equipa}><i className="cor" style={corDa(l.equipa)} />{l.plantel.join(', ') || 'Não chegou a jogar'}</p>
       ))}
       <h2>{jogos.length === 1 ? 'Jogo' : 'Jogos'}</h2>
       <ol className="jogos">{jogos.map((jogo, i) => <Jogo key={i} jogo={jogo} aoCorrigir={() => aoCorrigir(i)} />)}</ol>
+      <button className="alterar" onClick={() => void enviarFicheiro(copiaDeUma(pelada), `pelada-${diaDoFicheiro(quando)}.txt`)}>
+        Enviar para outro telemóvel</button>
       <button className="contorno apagar" onClick={aoApagar}>Apagar esta pelada</button>
     </details>
   );
@@ -101,6 +109,9 @@ function marcadores(golos: readonly Golo[]): string {
   }
   return [...contagem].map(([quem, n]) => (n === 1 ? quem : `${quem} ${n}`)).join(', ');
 }
+
+/** "28/12". */
+const diaCurto = (quando: number) => new Date(quando).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
 
 /** O ano só aparece se não for o atual. */
 function dia(quando: number): string {

@@ -93,6 +93,7 @@ th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
 .pelada summary { justify-content: space-between; gap: 12px; text-decoration: none; min-height: 56px; }
 .pelada summary > :first-child::first-letter { text-transform: uppercase; }
 .pelada h2 { font-size: 1.05rem; margin-top: 18px; }
+.pelada > .contorno { width: 100%; }
 .pelada .apagar { width: 100%; margin-top: 16px; }
 .jogos { list-style: none; margin: 0; padding: 0; }
 .jogos li { padding: 10px 0; border-bottom: 1px solid #ffffff55; }

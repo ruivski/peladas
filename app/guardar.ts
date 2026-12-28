@@ -49,6 +49,16 @@ export function guardar(estado: Estado): boolean {
   }
 }
 
+/** Há uma pelada a decorrer, nesta janela ou noutra. Na dúvida, diz que sim. */
+export function haPelada(): boolean {
+  try {
+    const texto = localStorage.getItem(CHAVE);
+    return texto !== null && JSON.parse(texto).estado.pelada !== null;
+  } catch {
+    return true;
+  }
+}
+
 /** O estado que outra janela da app guardou, ou `null` se nenhuma mexeu. */
 export function mudouNoutraJanela(): Estado | null {
   try {

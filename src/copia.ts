@@ -1,11 +1,18 @@
+import type { Alcunhas } from './alcunhas.ts';
 import type { Estado, PeladaGuardada } from './estado.ts';
+import { chave } from './nomes.ts';
 
 /** Muda quando o ficheiro deixar de ser compatível. */
 const VERSAO = 1;
 
 /** O texto do ficheiro da cópia: o histórico e os nomes juntos. A pelada a decorrer não vai. */
-export function fazerCopia({ historico, alcunhas }: Estado): string {
+export function fazerCopia({ historico, alcunhas }: Pick<Estado, 'historico' | 'alcunhas'>): string {
   return JSON.stringify({ app: 'pelada', versao: VERSAO, historico, alcunhas });
+}
+
+/** Só uma pelada, para juntar ao histórico de outro telemóvel. Já deve vir com os nomes certos. */
+export function copiaDeUma(pelada: PeladaGuardada): string {
+  return fazerCopia({ historico: [pelada], alcunhas: {} });
 }
 
 /**
@@ -28,8 +35,18 @@ export function reporCopia(estado: Estado, texto: string): Estado | null {
   return {
     ...estado,
     historico: [...estado.historico, ...novas].sort((x, y) => x.quando - y.quando),
-    alcunhas: { ...(alcunhas as Record<string, string>), ...estado.alcunhas },
+    alcunhas: juntarAlcunhas(estado.alcunhas, alcunhas as Alcunhas),
   };
+}
+
+/**
+ * Mandam as que já cá estão. Uma da cópia só entra se não mexer com elas: se num telemóvel o Tiago é o "Tiago S."
+ * e no outro é ao contrário, juntar as duas trocava os nomes um pelo outro.
+ */
+function juntarAlcunhas(minhas: Alcunhas, daCopia: Alcunhas): Alcunhas {
+  const certos = new Set(Object.values(minhas).map(chave));
+  const novas = Object.entries(daCopia).filter(([de, para]) => !certos.has(de) && !Object.hasOwn(minhas, chave(para)));
+  return { ...Object.fromEntries(novas), ...minhas };
 }
 
 function ePelada(p: unknown): p is PeladaGuardada {
