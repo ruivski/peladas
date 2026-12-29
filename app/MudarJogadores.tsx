@@ -4,12 +4,9 @@ import { equipaParaEntrar, foiEmbora, trocarJogadores, type Lugar, type Pelada }
 import type { Mudar } from './App.tsx';
 import { Coletes } from './Coletes.tsx';
 import { corDa, nomeDa } from './cores.ts';
-import { Folha } from './Folha.tsx';
 
-/** A meio da pelada: trocar dois jogadores, alguém que se vai embora ou alguém que chega. */
-export function MudarJogadores({ estado, pelada: p, mudar, aoFechar }: {
-  estado: Estado; pelada: Pelada; mudar: Mudar; aoFechar: () => void;
-}) {
+/** O que vai na folha, a meio da pelada: trocar dois jogadores, alguém que se vai embora ou alguém que chega. */
+export function MudarJogadores({ estado, pelada: p, mudar }: { estado: Estado; pelada: Pelada; mudar: Mudar }) {
   const [nome, setNome] = useState('');
   // Enquanto não se escolhe, vai a equipa com menos jogadores.
   const [escolhida, setEscolhida] = useState<number | null>(null);
@@ -29,7 +26,7 @@ export function MudarJogadores({ estado, pelada: p, mudar, aoFechar }: {
   const sair = (lugar: Lugar) => naPelada((atual) => foiEmbora(atual, lugar));
 
   return (
-    <Folha titulo="Mudar jogadores" fechar="Pronto" aoFechar={aoFechar}>
+    <>
       <Coletes equipas={p.equipas} aoTrocar={(um, outro) => naPelada((atual) => trocarJogadores(atual, um, outro))} aoSair={sair} />
       <form className="chegou" onSubmit={entrar}>
         <h3>Chegou mais alguém?</h3>
@@ -42,6 +39,6 @@ export function MudarJogadores({ estado, pelada: p, mudar, aoFechar }: {
         <button className="cheio">Entra no {nomeDa(equipa)}</button>
         <p className="aviso" aria-live="polite">{aviso}</p>
       </form>
-    </Folha>
+    </>
   );
 }

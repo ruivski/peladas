@@ -18,7 +18,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('message', (e) => { if (e.data === 'entrar') self.skipWaiting(); });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const { origin, searchParams } = new URL(e.request.url);
+  if (e.request.method !== 'GET' || origin !== location.origin) return;
   const pedido = e.request.mode === 'navigate' ? './' : e.request;
-  e.respondWith(caches.open(GUARDADOS).then((c) => c.match(pedido, { ignoreSearch: true })).then((r) => r ?? fetch(e.request)));
+  const guardado = () => caches.open(GUARDADOS).then((c) => c.match(pedido, { ignoreSearch: true }));
+  // O exemplo não espera por uma versão nova, porque não se pode recarregar a meio: vai sempre à rede e só sem ela usa o guardado.
+  if (pedido === './' && searchParams.has('demo')) e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).catch(guardado));
+  else e.respondWith(guardado().then((r) => r ?? fetch(e.request)));
 });

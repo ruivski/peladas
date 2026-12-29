@@ -163,7 +163,7 @@ th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
 .comandos button { flex: 1; padding: 6px; line-height: 1.15; }
 
 .folha { width: 100%; max-width: 30rem; max-height: 90svh; overscroll-behavior: contain; outline: none; margin: auto auto 0; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); border: 0; border-top: 3px solid var(--linha); background: var(--campo-fundo); color: inherit; }
-.folha[open] { display: grid; gap: 12px; }
+.folha[open] { display: grid; gap: 12px; align-content: start; }
 .folha::backdrop { background: #000a; }
 .grelha, .lado-a-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (prefers-reduced-motion: no-preference) {
