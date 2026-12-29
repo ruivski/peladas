@@ -30,11 +30,11 @@ export function App() {
   }, []);
 
   // O perfil entra no histórico do browser, para o "voltar" do telemóvel o fechar em vez de sair da app.
+  const meio = useRef<HTMLDivElement>(null);
   const deslize = useRef(0);
   const abrirPerfil = (nome: string) => {
     ignorarToqueDuplo();
-    deslize.current = scrollY;
-    history.scrollRestoration = 'manual';
+    deslize.current = meio.current!.scrollTop;
     history.pushState(null, '');
     setPerfil(nome);
   };
@@ -46,7 +46,7 @@ export function App() {
   }, []);
   // Cada ecrã começa no topo, também ao passar das equipas para o jogo, que é no mesmo separador. Ao fechar o perfil, a tabela volta ao sítio onde estava.
   const aJogar = estado.pelada !== null;
-  useLayoutEffect(() => { scrollTo(0, perfil === null ? deslize.current : 0); }, [perfil, aba, aJogar]);
+  useLayoutEffect(() => { meio.current!.scrollTop = perfil === null ? deslize.current : 0; }, [perfil, aba, aJogar]);
 
   const irPara = (outra: Aba, pelada: number | null = null) => {
     if (outra !== 'tabela') deslize.current = 0;
@@ -59,13 +59,15 @@ export function App() {
     <>
       {EXEMPLO && <p className="exemplo"><span>Exemplo com jogadores inventados. Nada fica guardado.</span><a href="./">Sair</a></p>}
       {!guardado && <p className="erro" role="alert">O telemóvel não está a deixar guardar. Se fechares a app, perdes o que fizeste agora.</p>}
-      {aba === 'tabela' && <Tabela estado={estado} mudar={mudar}
-        perfil={perfil} abrirPerfil={abrirPerfil} fecharPerfil={fecharPerfil} verPelada={(quando) => irPara('historico', quando)} />}
-      {aba === 'historico' && <Historico estado={estado} mudar={mudar} ver={aVer} />}
-      {/* O jogo fica sempre montado, para o relógio e o apito continuarem enquanto se vê outro separador. */}
-      {estado.pelada !== null
-        ? <Jogar estado={estado} pelada={estado.pelada} mudar={mudar} visivel={aba === 'pelada'} aoTerminar={(ficouGuardada) => irPara(ficouGuardada ? 'historico' : 'pelada')} />
-        : aba === 'pelada' && <Preparar estado={estado} mudar={mudar} />}
+      <div className="meio" ref={meio}>
+        {aba === 'tabela' && <Tabela estado={estado} mudar={mudar}
+          perfil={perfil} abrirPerfil={abrirPerfil} fecharPerfil={fecharPerfil} verPelada={(quando) => irPara('historico', quando)} />}
+        {aba === 'historico' && <Historico estado={estado} mudar={mudar} ver={aVer} />}
+        {/* O jogo fica sempre montado, para o relógio e o apito continuarem enquanto se vê outro separador. */}
+        {estado.pelada !== null
+          ? <Jogar estado={estado} pelada={estado.pelada} mudar={mudar} visivel={aba === 'pelada'} aoTerminar={(ficouGuardada) => irPara(ficouGuardada ? 'historico' : 'pelada')} />
+          : aba === 'pelada' && <Preparar estado={estado} mudar={mudar} />}
+      </div>
       <nav>
         <button aria-current={aba === 'pelada' ? 'page' : undefined} onClick={() => irPara('pelada')}>
           {estado.pelada === null ? 'Preparar' : 'Jogo'}</button>
