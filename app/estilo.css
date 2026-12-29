@@ -16,7 +16,7 @@ html:has(dialog[open]) { overflow: hidden; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--campo); color: var(--linha); overscroll-behavior: none; }
 /* svh é a altura com a barra do browser à vista. Com dvh, os botões cresciam quando ela se escondia ao dar scroll. */
-#app { max-width: 30rem; min-height: 100svh; margin: 0 auto; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+#app { max-width: 30rem; min-height: 100svh; margin: 0 auto; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 calc(48px + env(safe-area-inset-bottom)); }
 h1, h2, h3, p, ul { margin: 0; }
 h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.2; text-wrap: balance; }
 h2 { font-size: 1.25rem; font-weight: 600; }
@@ -39,7 +39,8 @@ a.botao { color: inherit; text-decoration: none; }
 .exemplo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; background: var(--campo-fundo); font-size: .85rem; line-height: 1.25; }
 .exemplo a { flex: none; display: grid; place-items: center; min-width: 48px; min-height: 44px; color: inherit; font-weight: 600; }
 
-nav { position: sticky; bottom: 0; z-index: 1; display: flex; background: var(--campo-fundo); padding-bottom: env(safe-area-inset-bottom); }
+/* Presa ao ecrã e não à página: com a barra do browser escondida, uma página curta acaba antes do fundo. */
+nav { position: fixed; inset: auto 0 0; max-width: 30rem; margin: 0 auto; z-index: 1; display: flex; background: var(--campo-fundo); padding-bottom: env(safe-area-inset-bottom); }
 nav button { flex: 1; border-radius: 0; border-top: 3px solid transparent; }
 nav [aria-current] { border-top-color: var(--linha); font-weight: 600; }
 
