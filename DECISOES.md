@@ -135,6 +135,11 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **A maior parte do código é escrita com IA** (Claude Code), com mais qualidade do que eu conseguiria sozinho. O meu papel foi tomar quase todas as decisões, a partir das necessidades reais do grupo e em acordo com quem joga. Alternativa: escrever tudo à mão.
 - **`src/` não conhece o browser.** Os tipos do ecrã só existem em `app/`, por isso usar o DOM na lógica dá erro de tipos.
 
+## 29 de dezembro de 2026, dois acertos nas contas
+
+- **O golo é sempre de quem o marcou, também no perfil.** Quem marca e é trocado para a equipa de fora não fica com o jogo, mas fica com o golo, como já acontecia na tabela. Alternativa: tirar-lho também da tabela, mas o golo aconteceu.
+- **Quem ganha a pelada conta-se por pessoa, e não pelo nome escrito.** "Zé" num jogo e "ze" noutro dava duas vitórias. Alternativa: acertar o nome ao corrigir, que não resolvia as peladas já guardadas.
+
 ## Por decidir
 
 - Onde guardar os dados: serviço pronto (tipo Supabase, mais rápido) ou API própria em Java com PostgreSQL (mais trabalho).
