@@ -13,6 +13,13 @@ import { ESPERA, useEspera } from './toques.ts';
 
 type Aberta = { tipo: 'mais' | 'jogadores' | 'corrigir' | 'terminar' | 'voltar-atras' } | { tipo: 'outro-golo'; lado: Lado } | null;
 
+/** Os passos do menu "Mais", todos na mesma folha. */
+const MENU = {
+  mais: { titulo: 'Mais' },
+  jogadores: { titulo: 'Mudar jogadores', fechar: 'Pronto' },
+  terminar: { titulo: 'Terminar a pelada?', fechar: 'Continuar a jogar' },
+};
+
 const LADOS = ['a', 'b'] as const;
 const outroLado = (lado: Lado): Lado => (lado === 'a' ? 'b' : 'a');
 /** Dois toques seguidos são quase sempre um só golo. */
@@ -151,16 +158,26 @@ export function Jogar({ estado, pelada: p, mudar, visivel, aoTerminar }: {
             Autogolo do {nomeDa(jogo[outroLado(aberta.lado)])}</button>
         </Folha>
       )}
-      {aberta?.tipo === 'mais' && (
-        <Folha titulo="Mais" aoFechar={fechar}>
-          {(ouro || acabado) && p.anteriores.length > 0 && <button className="contorno" onClick={() => { fechar(); anular(); }}>Anular a última coisa</button>}
-          {jogo.fase === 'a-jogar' && p.limites !== null
-            && <button className="contorno" onClick={() => { naPelada((atual) => regras.acabarJogo(atual, Date.now())); fechar(); }}>Acabar jogo agora</button>}
-          <button className="contorno" onClick={() => setAberta({ tipo: 'jogadores' })}>Mudar jogadores</button>
-          <button className="contorno" onClick={() => setAberta({ tipo: 'terminar' })}>Terminar pelada</button>
+      {(aberta?.tipo === 'mais' || aberta?.tipo === 'jogadores' || aberta?.tipo === 'terminar') && (
+        <Folha {...MENU[aberta.tipo]} passo={aberta.tipo} aoFechar={fechar}>
+          {aberta.tipo === 'mais' && <>
+            {(ouro || acabado) && p.anteriores.length > 0 && <button className="contorno" onClick={() => { fechar(); anular(); }}>Anular a última coisa</button>}
+            {jogo.fase === 'a-jogar' && p.limites !== null
+              && <button className="contorno" onClick={() => { naPelada((atual) => regras.acabarJogo(atual, Date.now())); fechar(); }}>Acabar jogo agora</button>}
+            <button className="contorno" onClick={() => setAberta({ tipo: 'jogadores' })}>Mudar jogadores</button>
+            <button className="contorno" onClick={() => setAberta({ tipo: 'terminar' })}>Terminar pelada</button>
+          </>}
+          {aberta.tipo === 'jogadores' && <MudarJogadores estado={estado} pelada={p} mudar={mudar} />}
+          {aberta.tipo === 'terminar' && <>
+            <p>{avisoAoTerminar(p)}</p>
+            <button className="cheio" onClick={() => {
+              const instante = Date.now();
+              mudar((e) => guardarPelada(e, instante));
+              aoTerminar(regras.terminarPelada(p, instante).length > 0);
+            }}>Sim, terminar</button>
+          </>}
         </Folha>
       )}
-      {aberta?.tipo === 'jogadores' && <MudarJogadores estado={estado} pelada={p} mudar={mudar} aoFechar={fechar} />}
       {aberta?.tipo === 'corrigir' && (
         <Corrigir jogo={{ ...jogo, jogadores: { a: jogadoresDe('a'), b: jogadoresDe('b') } }} aoFechar={fechar}
           aoGuardar={({ golos: novos }) => { naPelada((atual) => regras.alterarResultado(atual, novos)); fechar(); }} />
@@ -169,16 +186,6 @@ export function Jogar({ estado, pelada: p, mudar, visivel, aoTerminar }: {
         <Folha titulo="Voltar ao jogo anterior?" aoFechar={fechar} fechar="Ficar neste jogo">
           <p>O jogo {p.feitos.length + 1} já começou e vai perder-se.</p>
           <button className="cheio" onClick={() => { jaAnular(); fechar(); }}>Voltar e perder este jogo</button>
-        </Folha>
-      )}
-      {aberta?.tipo === 'terminar' && (
-        <Folha titulo="Terminar a pelada?" aoFechar={fechar} fechar="Continuar a jogar">
-          <p>{avisoAoTerminar(p)}</p>
-          <button className="cheio" onClick={() => {
-            const instante = Date.now();
-            mudar((e) => guardarPelada(e, instante));
-            aoTerminar(regras.terminarPelada(p, instante).length > 0);
-          }}>Sim, terminar</button>
         </Folha>
       )}
     </main>
