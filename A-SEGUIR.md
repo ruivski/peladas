@@ -30,6 +30,7 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [x] Separar os jogadores de nível 7,5 ou mais, em vez de 8,5.
 - [x] Travão dos níveis a 1, em vez de 1,5.
 - [x] Perfil de cada jogador, a partir da tabela.
+- [x] Exemplo com jogadores inventados, em ruivski.github.io/peladas/?demo.
 - [ ] Ao fim de umas 10 peladas: no perfil, com quem ganha mais.
 - [ ] Ao fim de 10 a 15 peladas, confirmar o travão e o limite de 7,5 com os resultados verdadeiros.
 - [ ] Botão para desligar o ajuste pelos resultados, só se fizer falta.
@@ -43,7 +44,7 @@ Cada uma acaba com algo a funcionar.
 3. **Dados a sério.** Base de dados própria, com login. Os amigos veem a tabela sem ver os níveis. Ideia a decidir: cada pessoa que regista tem a sua conta, para outro poder iniciar a pelada quando eu falto, e os restantes só consultam. Decidido: só a minha conta vê e muda os níveis; alguém novo começa em 5 até eu o acertar.
 4. **Simulação no repositório**, reproduzível com um comando (`npm run simular`, já feito) e com gráfico no README (falta).
 5. **Validação com peladas reais.** O modelo adivinha melhor do que dizer sempre 50/50? E do que os níveis dados à mão? Acertar também `golosPorNivel` e `variancia` em `src/niveis.ts`.
-6. **README** com o problema, a arquitetura, os resultados e os limites.
+6. **README** com o problema, a arquitetura, os resultados e os limites. Já tem imagens e um resumo em inglês.
 
 Exames no fim de janeiro: parar depois da fase 1 ou 2 é uma boa paragem.
 
