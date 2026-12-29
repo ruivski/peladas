@@ -36,7 +36,8 @@ export function compararEquipas(x: LinhaEquipa, y: LinhaEquipa): number {
 
 function linhaDaEquipa(jogos: readonly JogoFeito[], equipa: number): LinhaEquipa {
   const linha = { equipa, jogos: 0, vitorias: 0, empates: 0, derrotas: 0, marcados: 0, sofridos: 0 };
-  const jogosDe = new Map<string, number>();
+  // Por pessoa, e não por nome escrito: "Zé" e "ze" na mesma pelada são um só.
+  const jogosDe = new Map<string, { nome: string; jogos: number }>();
   for (const jogo of jogos) {
     if (jogo.a !== equipa && jogo.b !== equipa) continue;
     const lado = jogo.a === equipa ? 'a' : 'b';
@@ -45,9 +46,12 @@ function linhaDaEquipa(jogos: readonly JogoFeito[], equipa: number): LinhaEquipa
     linha.marcados += marcados;
     linha.sofridos += sofridos;
     linha[desfecho(marcados, sofridos)]++;
-    for (const nome of jogo.jogadores[lado]) jogosDe.set(nome, (jogosDe.get(nome) ?? 0) + 1);
+    for (const [id, nome] of new Map(jogo.jogadores[lado].map((nome) => [chave(nome), nome]))) {
+      const dele = jogosDe.get(id);
+      jogosDe.set(id, { nome: dele?.nome ?? nome, jogos: (dele?.jogos ?? 0) + 1 });
+    }
   }
-  const plantel = [...jogosDe].filter(([, n]) => n * 2 >= linha.jogos).map(([nome]) => nome);
+  const plantel = [...jogosDe.values()].filter((dele) => dele.jogos * 2 >= linha.jogos).map(({ nome }) => nome);
   return { ...linha, pontos: linha.vitorias * 3 + linha.empates, plantel };
 }
 

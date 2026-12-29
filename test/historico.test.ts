@@ -10,7 +10,7 @@ import { golo as umGolo, type Golo, type Lado } from '../src/jogo.ts';
 import {
   acabarJogo, anular, apitar, chegou, equipaParaEntrar, foiEmbora, jogosFeitos, novaPelada, proximoJogo, terminarPelada, type JogoFeito,
 } from '../src/pelada.ts';
-import { tabelaDeJogadores } from '../src/tabela.ts';
+import { classificacao, tabelaDeJogadores, vencedor } from '../src/tabela.ts';
 import { golos, sorteioCom } from './ajuda.ts';
 
 const EQUIPAS = [['Ana', 'Beto'], ['Caio', 'Duda'], ['Edu', 'Flor']];
@@ -91,6 +91,13 @@ describe('Alterar um jogo do histórico', () => {
   test('dá para corrigir quem jogou', () => {
     const depois = corrigirJogo(e, 2, 0, { golos: golos('a'), jogadores: { a: ['Ana', 'Gil'], b: ['Caio', 'Duda'] } });
     assert.deepEqual([linha(depois, 'Gil')?.vitorias, linha(depois, 'Beto')?.peladas], [1, 1]);
+  });
+
+  test('o mesmo nome escrito de outra forma não dá duas vitórias', () => {
+    const duas = com(pelada(1, jogo(0, 1, golos('a')), jogo(0, 1, golos('a'))));
+    const depois = corrigirJogo(duas, 1, 0, { golos: golos('a'), jogadores: { a: ['ana', 'Beto'], b: ['Caio', 'Duda'] } });
+    assert.deepEqual([linha(depois, 'ana')?.vitorias, linha(depois, 'ana')?.peladas], [1, 1]);
+    assert.deepEqual(vencedor(classificacao(depois.historico[0]!.jogos, 3))?.plantel, ['ana', 'Beto']);
   });
 
   test('o golo de ouro só fica se o jogo continuar empatado', () => {

@@ -27,6 +27,7 @@ export type PeladaDoJogador = {
   equipa: number;
   /** 1 é o primeiro. Equipas iguais em tudo ficam no mesmo lugar. */
   lugar: number;
+  /** Todos os que marcou na pelada. Podem ser mais do que a soma dos jogos, se foi trocado a meio de um em que marcou. */
   golos: number;
   corrido: boolean;
   jogos: readonly JogoDoJogador[];
@@ -56,7 +57,8 @@ export function perfilDe(peladas: readonly (PeladaJogada & { quando?: number })[
   return {
     peladas: minhas, acabadas: acabadas.length,
     vitorias: quantas('vitoria'), empates: quantas('empate'), derrotas: quantas('derrota'),
-    golos: soma(minhas), golosPorPelada: acabadas.length === 0 ? 0 : soma(acabadas) / acabadas.length, melhor,
+    golos: peladas.reduce((total, pelada) => total + golosNa(pelada, chave(nome)), 0),
+    golosPorPelada: acabadas.length === 0 ? 0 : soma(acabadas) / acabadas.length, melhor,
   };
 }
 
@@ -86,9 +88,15 @@ function peladaDe(pelada: PeladaJogada & { quando?: number }, id: string): Pelad
     : contaNa !== undefined ? (primeiras.length === 1 ? 'vitoria' : 'empate')
     : lugar === 1 ? 'nao-conta' : 'derrota';
   return {
-    quando: pelada.quando ?? null, desfecho, equipa, lugar, golos: soma(jogos),
+    quando: pelada.quando ?? null, desfecho, equipa, lugar, golos: golosNa(pelada, id),
     corrido: pelada.jogos.length === 1 && pelada.jogos[0]!.corrido, jogos,
   };
+}
+
+/** Conta quem marcou, como a tabela, mesmo que o jogo não conte para ele. */
+function golosNa({ jogos }: PeladaJogada, id: string): number {
+  return jogos.flatMap(({ golos, ouro }) => [...golos, ouro])
+    .filter((golo) => golo !== null && golo.marcador !== null && chave(golo.marcador) === id).length;
 }
 
 function jogoDe(jogo: JogoFeito, lado: Lado, eEle: (nome: string | null) => boolean): JogoDoJogador {

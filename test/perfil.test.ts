@@ -1,7 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Golo, Lado } from '../src/jogo.ts';
-import type { JogoFeito } from '../src/pelada.ts';
+import {
+  acabarJogo, apitar, golo, jogosFeitos, novaPelada, quemMarcou, trocarJogadores, type JogoFeito,
+} from '../src/pelada.ts';
 import { perfilDe } from '../src/perfil.ts';
 import { tabelaDeJogadores } from '../src/tabela.ts';
 import { golos, sorteioCom } from './ajuda.ts';
@@ -68,6 +70,22 @@ describe('Perfil do jogador', () => {
     assert.deepEqual([perfil.acabadas, perfil.vitorias, perfil.golos, perfil.golosPorPelada], [1, 1, 1, 0]);
     assert.deepEqual([perfil.peladas[0]!.quando, perfil.peladas[0]!.desfecho], [null, null]);
     assert.equal(perfil.melhor, null);
+  });
+
+  test('quem marca e é trocado para a equipa de fora fica com o golo, mas não com o jogo', () => {
+    const inicio = golo(apitar(novaPelada(EQUIPAS, { golos: 2, minutos: 5 }), 0), 'a', 1000);
+    const trocada = trocarJogadores(quemMarcou(inicio, 'Ana'), { equipa: 0, posicao: 0 }, { equipa: 2, posicao: 0 });
+    const primeiro = jogosFeitos(acabarJogo(trocada, 2000));
+    const golosNaTabela = (p: ReturnType<typeof pelada>) =>
+      tabelaDeJogadores([p], { coluna: 'golos', crescente: false }).find((l) => l.nome === 'Ana')?.golos;
+
+    const soMarcou = pelada(1, ...primeiro);
+    assert.deepEqual([perfilDe([soMarcou], 'Ana').golos, golosNaTabela(soMarcou)], [1, 1], 'mesmo sem outro jogo');
+
+    const jogouDepois = pelada(1, ...primeiro, jogo(0, 2, 1, 0, { jogadores: { a: ['Edu', 'Beto'], b: ['Ana', 'Flor'] } }));
+    const perfil = perfilDe([jogouDepois], 'Ana');
+    assert.deepEqual([perfil.golos, perfil.peladas[0]!.golos, golosNaTabela(jogouDepois)], [1, 1, 1]);
+    assert.equal(perfil.peladas[0]!.jogos.length, 1);
   });
 
   test('bate sempre certo com a tabela', () => {
