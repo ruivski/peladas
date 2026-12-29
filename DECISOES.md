@@ -88,7 +88,7 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 
 - **React com Vite.** A lógica já recebia o estado e uma ação e devolvia um estado novo, que é o que o React desenha. Alternativa: sem biblioteca, muito mais leve (3 KB contra 71 KB na experiência que fiz), mas com o ecrã atualizado à mão, que na referência obrigou a remendos.
 - **O golo marca-se tocando em quem o marcou.** Um toque em vez de dois. Alternativas: duas zonas grandes com as cores das equipas (difícil falhar, mas dois toques) e uma lista de jogos com dois botões. Autogolos e golos sem marcador ficam em "Outro golo".
-- **Três separadores (jogo, tabela e peladas anteriores), em vez de um ecrã por passo.** A lista e as equipas estão juntas, e o fim do jogo aparece por cima do campo.
+- **Três separadores (jogo, tabela e peladas anteriores), em vez de um ecrã por passo.** A lista e as equipas estão juntas, e o fim do jogo aparece por cima do campo. Fica mais organizado e chega-se a tudo durante a pelada: dá para ver a tabela a meio de um jogo, com o relógio a contar.
 - **Vitórias são peladas ganhas, não jogos.** A pelada de 15 é como um campeonato: ganha quem estiver na equipa com mais pontos no fim. Contar jogos favorecia quem vai às de 15, onde se jogam muitos.
 - **A tabela ordena-se ao tocar no título da coluna**, para cima ou para baixo. Substitui os dois botões que havia por cima dela.
 - **Toques protegidos:** dois golos em menos de 0,8 segundos contam como um, e sempre que os botões mudam de sítio os toques esperam 0,6 segundos. Sem isso, dois toques seguidos em "Terminar pelada" passavam por cima da confirmação.
@@ -131,6 +131,8 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **A página não desliza, só o meio.** Ao deslizar a página, o browser escondia as barras dele e a barra dos separadores ficava fora do sítio no jogo. Prendê-la ao ecrã com `position: fixed` resolveu no Safari, mas não no Chrome do iPhone. Contra: no browser, as barras dele ficam sempre à vista e há um pouco menos de espaço. Com a app instalada não muda nada.
 - **O exemplo vai sempre buscar a página à rede**, e só sem ela usa a que está guardada. Não se pode recarregar a meio, por isso ficava preso à versão antiga. Alternativa: trocar de versão ao abrir, mas o browser chegou a demorar 30 segundos a fazê-lo e recarregava com o exemplo já a ser usado.
 - **README em dois ficheiros com o mesmo conteúdo:** inglês em `README.md` e português em `README.pt.md`. Alternativa: um só ficheiro, com o inglês resumido, como esteve no início. Ao resumo faltavam os limites e como correr. Contra: é preciso mudar os dois de cada vez.
+- **Os níveis são privados.** Só os vê quem organiza. Alternativa: mostrá-los a todos, o que podia ferir suscetibilidades e gerar confusão no grupo.
+- **A maior parte do código é escrita pela IA** (Claude Code), porque o escreve melhor do que eu. Alternativa: escrevê-lo todo à mão. Quase todas as decisões foram minhas, a partir do que o grupo precisa e de acordo com o pessoal das peladas.
 - **`src/` não conhece o browser.** Os tipos do ecrã só existem em `app/`, por isso usar o DOM na lógica dá erro de tipos.
 
 ## Por decidir
