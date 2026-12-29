@@ -35,6 +35,12 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [ ] Ao fim de 10 a 15 peladas, confirmar o travão e o limite de 7,5 com os resultados verdadeiros.
 - [ ] Botão para desligar o ajuste pelos resultados, só se fizer falta.
 
+## Ideias para depois das primeiras peladas
+
+- **A app acerta?** Gráfico só para mim: diferença de golos esperada e real, com os níveis calculados, os dados à mão e 50/50 (fase 5). A decidir: recalcular a previsão com as peladas anteriores ou guardá-la, porque mudar um nível à mão muda as previsões antigas.
+- **Imagem do resultado para o grupo:** vencedor, marcadores e cores dos coletes, ao lado do texto de sempre e sem níveis.
+- **Melhores duplas:** quem ganha mais em conjunto, para o grupo todo, só com um mínimo de jogos juntos.
+
 ## Fases
 
 Cada uma acaba com algo a funcionar.
