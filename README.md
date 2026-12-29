@@ -23,8 +23,9 @@ TypeScript, React and Vite. React is the only library in the app itself.
 - **`src/`**: the logic, as pure functions. It knows nothing about the screen, the network or the clock: time and randomness are passed in as parameters, so the rules can be tested without a browser.
 - **`app/`**: the screens, in React.
 - **`simulacao/`**: compares ways of rating the players.
+- **`referencia/`**: the first version, in a single HTML file made with Claude. Kept for comparison, not used by the app.
 - **Totals are never stored.** Standings, ratings and winners are always calculated from the games, so correcting or deleting an old session never leaves wrong totals.
-- **Offline:** a hand-written service worker keeps the app on the phone. A new version never comes in during a session.
+- **Offline:** a hand-written service worker keeps the app on the phone. The page never reloads itself to update during a session.
 - **Tests:** 190 automated tests cover the logic. GitHub Actions runs them, with type checking and the build, on every pull request and before every release.
 
 The main decisions, with alternatives and reasons, are in [DECISOES.md](DECISOES.md) (in Portuguese).
@@ -59,7 +60,7 @@ npm run simular  # comparison of the rating systems
 
 - It has not been used in a real session yet.
 - Data stays only on the phone that records it. It can be saved to a file and merged on another phone. The next step is a shared database.
-- Someone who joins halfway through a game counts as having played all of it.
+- If someone joins a team halfway through a game, the result of the whole game counts for them, including what happened before they arrived.
 
 ## How it was made
 

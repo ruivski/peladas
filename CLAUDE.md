@@ -1,10 +1,8 @@
-# Pelada
+# Peladas
 
-App para organizar peladas de futsal entre amigos. Existe uma versão que funciona, num só ficheiro (`referencia/index.html`), feita como artifact do Claude. O objetivo agora é transformá-la num projeto a sério, para o GitHub e para o CV.
+App para organizar peladas de futsal entre amigos. Existe uma versão que funciona, num só ficheiro (`referencia/index.html`), feita como artifact do Claude. O objetivo agora é transformá-la num projeto a sério.
 
-Lê primeiro `REGRAS.md`, `DECISOES.md` e `A-SEGUIR.md`. Sobre mim e como quero trabalhar: `SOBRE-MIM.md`.
-
-@SOBRE-MIM.md
+Lê primeiro `REGRAS.md`, `DECISOES.md` e `A-SEGUIR.md`.
 
 ## O que não pode mudar sem me perguntares
 
