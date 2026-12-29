@@ -15,6 +15,7 @@ import { corDa, nomeDa } from './cores.ts';
 import { dia, diaCurto } from './datas.ts';
 import { Corrigir } from './Corrigir.tsx';
 import { Folha } from './Folha.tsx';
+import { EXEMPLO } from './guardar.ts';
 import { diaDoFicheiro, enviarFicheiro } from './partilhar.ts';
 
 /** As peladas que já acabaram, da mais recente para a mais antiga. Vem aberta a que se quer `ver` ou, se não houver, a última. */
@@ -30,7 +31,8 @@ export function Historico({ estado, mudar, ver }: { estado: Estado; mudar: Mudar
         <Pelada key={pelada.quando} pelada={pelada} aberta={ver === null ? i === historico.length - 1 : pelada.quando === ver} mostrar={pelada.quando === ver}
           aoApagar={() => setAApagar(pelada)} aoCorrigir={(indice) => setACorrigir({ pelada, indice })} />
       )).reverse()}
-      <Copia estado={estado} mudar={mudar} />
+      {/* Do exemplo nada sai, para as peladas inventadas não se misturarem com as verdadeiras. */}
+      {!EXEMPLO && <Copia estado={estado} mudar={mudar} />}
       {aCorrigir !== null && (
         <Corrigir jogo={aCorrigir.pelada.jogos[aCorrigir.indice]!} conhecidos={presentes(aCorrigir.pelada)}
           aviso={(correcao) => mudaVencedor(aCorrigir.pelada, aCorrigir.indice, correcao)} aoFechar={() => setACorrigir(null)}
@@ -68,8 +70,8 @@ function Pelada({ pelada, aberta, mostrar, aoApagar, aoCorrigir }: {
       ))}
       <h2>{jogos.length === 1 ? 'Jogo' : 'Jogos'}</h2>
       <ol className="jogos">{jogos.map((jogo, i) => <Jogo key={i} jogo={jogo} aoCorrigir={() => aoCorrigir(i)} />)}</ol>
-      <button className="alterar" onClick={() => void enviarFicheiro(copiaDeUma(pelada), `pelada-${diaDoFicheiro(quando)}.txt`)}>
-        Enviar para outro telemóvel</button>
+      {!EXEMPLO && <button className="alterar" onClick={() => void enviarFicheiro(copiaDeUma(pelada), `pelada-${diaDoFicheiro(quando)}.txt`)}>
+        Enviar para outro telemóvel</button>}
       <button className="contorno apagar" onClick={aoApagar}>Apagar esta pelada</button>
     </details>
   );

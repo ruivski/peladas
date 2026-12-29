@@ -1,4 +1,8 @@
 import { ESTADO_INICIAL, type Estado } from '../src/estado.ts';
+import { estadoDeExemplo } from '../src/exemplo.ts';
+
+/** Aberta em `?demo`: mostra jogadores inventados, só em memória. Nunca lê nem escreve o que está guardado no telemóvel. */
+export const EXEMPLO = new URLSearchParams(location.search).has('demo');
 
 const CHAVE = 'pelada';
 /** Muda quando o formato do que se guarda deixar de ser compatível. */
@@ -10,6 +14,7 @@ let ultimo: string | null = null;
 let podeEscrever = true;
 
 export function ler(): Estado {
+  if (EXEMPLO) return estadoDeExemplo(Date.now());
   let texto: string | null;
   try {
     texto = localStorage.getItem(CHAVE);
@@ -38,6 +43,7 @@ export function ler(): Estado {
 
 /** Devolve `false` se não se conseguiu guardar. */
 export function guardar(estado: Estado): boolean {
+  if (EXEMPLO) return true;
   if (!podeEscrever) return false;
   const texto = JSON.stringify({ versao: VERSAO, estado });
   try {
@@ -49,8 +55,9 @@ export function guardar(estado: Estado): boolean {
   }
 }
 
-/** Há uma pelada a decorrer, nesta janela ou noutra. Na dúvida, diz que sim. */
+/** Há uma pelada a decorrer, nesta janela ou noutra. Na dúvida, diz que sim. No exemplo também, para não recomeçar a meio. */
 export function haPelada(): boolean {
+  if (EXEMPLO) return true;
   try {
     const texto = localStorage.getItem(CHAVE);
     return texto !== null && JSON.parse(texto).estado.pelada !== null;
@@ -61,6 +68,7 @@ export function haPelada(): boolean {
 
 /** O estado que outra janela da app guardou, ou `null` se nenhuma mexeu. */
 export function mudouNoutraJanela(): Estado | null {
+  if (EXEMPLO) return null;
   try {
     const texto = localStorage.getItem(CHAVE);
     return texto === null || texto === ultimo ? null : ler();
