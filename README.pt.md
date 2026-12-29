@@ -59,7 +59,7 @@ npm run simular  # comparação dos sistemas de níveis
 
 - Ainda não foi usada numa pelada a sério.
 - Os dados ficam só no telemóvel de quem regista. Dá para os guardar num ficheiro e juntá-los noutro telemóvel. O próximo passo é uma base de dados partilhada.
-- Quem entra a meio de um jogo conta como se o tivesse feito todo.
+- Se alguém entrar numa equipa a meio de um jogo, o resultado do jogo inteiro conta para ele, mesmo o que aconteceu antes de chegar.
 
 ## Como foi feito
 

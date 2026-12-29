@@ -59,7 +59,7 @@ npm run simular  # comparison of the rating systems
 
 - It has not been used in a real session yet.
 - Data stays only on the phone that records it. It can be saved to a file and merged on another phone. The next step is a shared database.
-- Someone who joins halfway through a game counts as having played all of it.
+- If someone joins a team halfway through a game, the result of the whole game counts for them, including what happened before they arrived.
 
 ## How it was made
 

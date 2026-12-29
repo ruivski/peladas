@@ -46,8 +46,6 @@ Cada uma acaba com algo a funcionar.
 5. **Validação com peladas reais.** O modelo adivinha melhor do que dizer sempre 50/50? E do que os níveis dados à mão? Acertar também `golosPorNivel` e `variancia` em `src/niveis.ts`.
 6. **README** com o problema, a arquitetura, os resultados e os limites. Feito, em inglês e em português.
 
-Exames no fim de janeiro: parar depois da fase 1 ou 2 é uma boa paragem.
-
 ## Problemas conhecidos da versão de referência
 
 - O apito não toca se o ecrã bloquear.

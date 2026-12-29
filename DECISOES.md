@@ -137,5 +137,5 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 
 ## Por decidir
 
-- Onde guardar os dados: serviço pronto (tipo Supabase, mais rápido) ou API própria em Java com PostgreSQL (mais trabalho, mostra mais num CV).
+- Onde guardar os dados: serviço pronto (tipo Supabase, mais rápido) ou API própria em Java com PostgreSQL (mais trabalho).
 - Se os amigos têm conta ou só um link para ver.
