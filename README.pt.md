@@ -63,4 +63,4 @@ npm run simular  # comparação dos sistemas de níveis
 
 ## Como foi feito
 
-A maior parte do código foi escrita com IA (Claude Code). Quase todas as decisões foram minhas, a partir do que o grupo precisa e de acordo com quem joga. Estão registadas neste repositório.
+A maior parte do código foi escrita com IA (Claude Code). O meu papel foi tomar quase todas as decisões, a partir das necessidades reais do grupo e em acordo com quem joga. Estão registadas neste repositório.

@@ -63,4 +63,4 @@ npm run simular  # comparison of the rating systems
 
 ## How it was made
 
-Most of the code was written with AI (Claude Code). I made almost all the decisions, based on what the group needs and agreed with the people who play. They are recorded in this repository.
+Most of the code was written with AI (Claude Code). My role was to make almost all the decisions, based on the group's real needs and in agreement with the players. They are recorded in this repository.
