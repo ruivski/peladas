@@ -23,8 +23,9 @@ TypeScript, React e Vite. O React é a única biblioteca dentro da app.
 - **`src/`**: a lógica, em funções puras. Não conhece o ecrã, a rede nem o relógio: o tempo e o sorteio entram como parâmetros, por isso as regras testam-se sem browser.
 - **`app/`**: os ecrãs, em React.
 - **`simulacao/`**: compara maneiras de calcular os níveis dos jogadores.
+- **`referencia/`**: a primeira versão, num só ficheiro HTML feito com o Claude. Fica para comparar, a app não a usa.
 - **Os totais não se guardam.** Tabela, níveis e vencedores calculam-se sempre a partir dos jogos, por isso corrigir ou apagar uma pelada antiga nunca deixa contas erradas.
-- **Sem rede:** um service worker escrito à mão guarda a app no telemóvel. Uma versão nova nunca entra a meio de uma pelada.
+- **Sem rede:** um service worker escrito à mão guarda a app no telemóvel. A página nunca se recarrega sozinha para atualizar a meio de uma pelada.
 - **Testes:** 190 testes automáticos cobrem a lógica. O GitHub Actions corre-os, com a verificação de tipos e o build, em cada pull request e antes de cada publicação.
 
 As principais decisões, com alternativas e motivos, estão em [DECISOES.md](DECISOES.md).

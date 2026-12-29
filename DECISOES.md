@@ -99,7 +99,7 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **Quem sai a meio conta no jogo em que estava.** Senão, numa pelada de 10, que é um só jogo, quem saísse 5 minutos antes ficava sem a pelada.
 - **Publicar no GitHub Pages, com o repositório público.** Alternativa: Cloudflare, que deixava o código privado mas pedia outra conta. O projeto é para mostrar, e assim fica tudo no mesmo sítio.
 - **Service worker escrito à mão**, com cerca de 30 linhas. Alternativa: a biblioteca `vite-plugin-pwa`, que faz mais do que é preciso e seria outra dependência para manter.
-- **As versões novas só entram com a app em segundo plano ou ao abrir**, e nunca com uma pelada a decorrer. Alternativa: atualizar logo, que podia recarregar a página a meio de um golo.
+- **As versões novas só entram com a app em segundo plano ou ao abrir**, e a página nunca se recarrega sozinha com uma pelada a decorrer. Alternativa: atualizar logo, que podia recarregar a página a meio de um golo. Como o browser pode demorar a trocar de versão, a app confirma outra vez antes de recarregar.
 - **A cópia é um `.txt` com JSON lá dentro.** O Android não deixa partilhar ficheiros `.json`.
 - **Perfil do jogador calculado do histórico**, como a tabela: nada de novo guardado, e corrigir uma pelada antiga corrige o perfil. Um teste compara os dois em 60 peladas ao acaso.
 - **O perfil é um ecrã inteiro, não uma folha.** A lista de peladas cresce, e abrir uma pelada dentro de uma folha ficava apertado. Entra no histórico do browser, para o "voltar" do telemóvel o fechar em vez de sair da app.

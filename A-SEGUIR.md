@@ -51,5 +51,5 @@ Cada uma acaba com algo a funcionar.
 - O apito não toca se o ecrã bloquear.
 - O jogo a decorrer só existe no browser onde começou.
 - Quem está de fora a rodar conta como tendo feito o jogo todo.
-- A base de dados só funciona dentro do claude.ai. O histórico real está lá e terá de ser importado. Os níveis mais antigos (`level`) estão de 1 a 5 e têm de ser convertidos, como em `base` na referência.
+- A base de dados só funciona dentro do claude.ai. O que lá está são testes.
 - Nunca foi usada numa pelada real.

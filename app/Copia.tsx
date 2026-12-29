@@ -16,7 +16,7 @@ export function Copia({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
   const repor = async (ficheiro: File) => {
     const texto = await ficheiro.text();
     const depois = reporCopia(estado, texto);
-    if (depois === null) return setAviso('Esse ficheiro não é uma cópia da Pelada, ou está estragado. Não mudou nada.');
+    if (depois === null) return setAviso('Esse ficheiro não é uma cópia das Peladas, ou está estragado. Não mudou nada.');
     const novas = depois.historico.length - estado.historico.length;
     mudar((atual) => reporCopia(atual, texto) ?? atual);
     setAviso(novas === 0 ? 'Já cá estavam todas as peladas dessa cópia.' : novas === 1 ? 'Entrou 1 pelada.' : `Entraram ${novas} peladas.`);
