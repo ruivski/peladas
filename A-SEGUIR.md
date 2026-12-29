@@ -42,9 +42,9 @@ Cada uma acaba com algo a funcionar.
 1. **Lógica separada e testada.** TypeScript e testes do Node. Passar `parse`, `balance`, `rate`, `rank`, `stats` e as regras de `finish`/`next` para funções puras. Cada regra de `REGRAS.md` tem um teste, menos as que são só de ecrã.
 2. **App igual à atual**, em cima dessa lógica, a guardar no telemóvel. Instalável e a funcionar sem rede. Online num endereço meu.
 3. **Dados a sério.** Base de dados própria, com login. Os amigos veem a tabela sem ver os níveis. Ideia a decidir: cada pessoa que regista tem a sua conta, para outro poder iniciar a pelada quando eu falto, e os restantes só consultam. Decidido: só a minha conta vê e muda os níveis; alguém novo começa em 5 até eu o acertar.
-4. **Simulação no repositório**, reproduzível com um comando (`npm run simular`, já feito) e com gráfico no README (falta).
+4. **Simulação no repositório**, reproduzível com um comando (`npm run simular`, já feito) e com os resultados numa tabela no README.
 5. **Validação com peladas reais.** O modelo adivinha melhor do que dizer sempre 50/50? E do que os níveis dados à mão? Acertar também `golosPorNivel` e `variancia` em `src/niveis.ts`.
-6. **README** com o problema, a arquitetura, os resultados e os limites. Já tem imagens e um resumo em inglês.
+6. **README** com o problema, a arquitetura, os resultados e os limites. Feito, em inglês e em português.
 
 Exames no fim de janeiro: parar depois da fase 1 ou 2 é uma boa paragem.
 

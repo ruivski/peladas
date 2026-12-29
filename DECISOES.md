@@ -2,6 +2,19 @@
 
 Formato: o que se escolheu, alternativas, motivo.
 
+## As principais, em resumo
+
+| Decisão | Alternativa | Motivo |
+|---|---|---|
+| Colar a lista do WhatsApp | Inscrições na app | Tirar o pessoal do grupo era a parte mais difícil |
+| Lógica em TypeScript, a correr no telemóvel | Java num servidor | O jogo tem de funcionar sem rede, e em Java era preciso um servidor ou repetir a lógica |
+| Calcular sempre tudo a partir dos jogos | Ir somando totais | Corrigir ou apagar um jogo acerta tudo sozinho |
+| Níveis por regressão sobre a diferença de golos | Sistema tipo Elo | O anterior mexia demasiado em cada jogo corrido |
+| React com Vite | Sem biblioteca, muito mais leve | Atualizar o ecrã à mão já tinha obrigado a remendos |
+| Só o meio da página desliza | Prender a barra com `position: fixed` | No Chrome do iPhone, a barra continuava a sair do sítio |
+
+O resto, por ordem de data, está a seguir.
+
 ## Dezembro de 2026, versão de referência
 
 - **Colar a lista do WhatsApp** em vez de inscrições na app. Tirar o pessoal do grupo era a parte mais difícil.
@@ -117,7 +130,7 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **As peladas do exemplo jogam-se com as funções da app**, em vez de virem de um ficheiro. Se uma regra mudar, o exemplo muda com ela. Do exemplo não se guardam cópias nem se enviam peladas, para nada inventado ir parar aos dados verdadeiros.
 - **A página não desliza, só o meio.** Ao deslizar a página, o browser escondia as barras dele e a barra dos separadores ficava fora do sítio no jogo. Prendê-la ao ecrã com `position: fixed` resolveu no Safari, mas não no Chrome do iPhone. Contra: no browser, as barras dele ficam sempre à vista e há um pouco menos de espaço. Com a app instalada não muda nada.
 - **O exemplo vai sempre buscar a página à rede**, e só sem ela usa a que está guardada. Não se pode recarregar a meio, por isso ficava preso à versão antiga. Alternativa: trocar de versão ao abrir, mas o browser chegou a demorar 30 segundos a fazê-lo e recarregava com o exemplo já a ser usado.
-- **README em inglês e português no mesmo ficheiro.** O inglês é um resumo, para quem recruta. Alternativa: dois ficheiros completos, que era fácil deixar de coincidirem.
+- **README em dois ficheiros com o mesmo conteúdo:** inglês em `README.md` e português em `README.pt.md`. Alternativa: um só ficheiro, com o inglês resumido, como esteve no início. Ao resumo faltavam os limites e como correr. Contra: é preciso mudar os dois de cada vez.
 - **`src/` não conhece o browser.** Os tipos do ecrã só existem em `app/`, por isso usar o DOM na lógica dá erro de tipos.
 
 ## Por decidir
