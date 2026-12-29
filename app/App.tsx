@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Estado } from '../src/estado.ts';
-import { guardar, ler, mudouNoutraJanela } from './guardar.ts';
+import { EXEMPLO, guardar, ler, mudouNoutraJanela } from './guardar.ts';
 import { Historico } from './Historico.tsx';
 import { Jogar } from './Jogar.tsx';
 import { Preparar } from './Preparar.tsx';
@@ -56,6 +56,7 @@ export function App() {
 
   return (
     <>
+      {EXEMPLO && <p className="exemplo"><span>Exemplo com jogadores inventados. Nada fica guardado.</span><a href="./">Sair</a></p>}
       {!guardado && <p className="erro" role="alert">O telemóvel não está a deixar guardar. Se fechares a app, perdes o que fizeste agora.</p>}
       {aba === 'tabela' && <Tabela estado={estado} mudar={mudar}
         perfil={perfil} abrirPerfil={abrirPerfil} fecharPerfil={fecharPerfil} verPelada={(quando) => irPara('historico', quando)} />}

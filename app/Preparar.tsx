@@ -17,6 +17,7 @@ export function Preparar({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
   const [aviso, setAviso] = useState('');
   const [verNiveis, setVerNiveis] = useState(false);
   const { nomes, repetidos, equipas, limites } = estado;
+  const porEstrear = nomes.length === 0 && estado.historico.length === 0 && Object.keys(estado.iniciais).length === 0;
 
   const juntar = (mensagem: string) => {
     const novo = colarLista(estado, mensagem, Math.random);
@@ -38,6 +39,13 @@ export function Preparar({ estado, mudar }: { estado: Estado; mudar: Mudar }) {
       <p className="aviso" aria-live="polite">
         {aviso || (repetidos.length > 0 && `Já na lista: ${repetidos.join(', ')}. Se forem pessoas diferentes, escreve por exemplo "Tiago S.".`)}
       </p>
+
+      {porEstrear && (
+        <section>
+          <p>Cola a lista de quem vem e a app faz equipas equilibradas, conta o tempo e os golos, e diz quem ganhou.</p>
+          <a className="contorno botao" href="?demo">Ver um exemplo</a>
+        </section>
+      )}
 
       {nomes.length > 0 && equipas === null && <p>Ainda faltam jogadores para fazer duas equipas.</p>}
       {equipas !== null && <>
