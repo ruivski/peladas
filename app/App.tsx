@@ -44,8 +44,9 @@ export function App() {
     addEventListener('popstate', voltou);
     return () => removeEventListener('popstate', voltou);
   }, []);
-  // Cada ecrã começa no topo. Ao fechar o perfil, a tabela volta ao sítio onde estava.
-  useLayoutEffect(() => { scrollTo(0, perfil === null ? deslize.current : 0); }, [perfil, aba]);
+  // Cada ecrã começa no topo, também ao passar das equipas para o jogo, que é no mesmo separador. Ao fechar o perfil, a tabela volta ao sítio onde estava.
+  const aJogar = estado.pelada !== null;
+  useLayoutEffect(() => { scrollTo(0, perfil === null ? deslize.current : 0); }, [perfil, aba, aJogar]);
 
   const irPara = (outra: Aba, pelada: number | null = null) => {
     if (outra !== 'tabela') deslize.current = 0;
