@@ -12,8 +12,12 @@ export async function copiar(texto: string): Promise<boolean> {
  * No telemóvel abre a partilha (WhatsApp, Ficheiros, Drive...). Onde não houver, descarrega, e só aí devolve `true`.
  * Vai como .txt porque o Android não deixa partilhar ficheiros .json.
  */
-export async function enviarFicheiro(texto: string, nome: string): Promise<boolean> {
-  const ficheiro = new File([texto], nome, { type: 'text/plain' });
+export function enviarFicheiro(texto: string, nome: string): Promise<boolean> {
+  return partilhar(new File([texto], nome, { type: 'text/plain' }));
+}
+
+/** Como `enviarFicheiro`, para um ficheiro já feito. */
+export async function partilhar(ficheiro: File): Promise<boolean> {
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [ficheiro] })) {
     try {
       await navigator.share({ files: [ficheiro] });
@@ -23,7 +27,7 @@ export async function enviarFicheiro(texto: string, nome: string): Promise<boole
     }
   }
   const endereco = URL.createObjectURL(ficheiro);
-  Object.assign(document.createElement('a'), { href: endereco, download: nome }).click();
+  Object.assign(document.createElement('a'), { href: endereco, download: ficheiro.name }).click();
   setTimeout(() => URL.revokeObjectURL(endereco), 60_000);
   return true;
 }

@@ -16,6 +16,7 @@ import { dia, diaCurto } from './datas.ts';
 import { Corrigir } from './Corrigir.tsx';
 import { Folha } from './Folha.tsx';
 import { EXEMPLO } from './guardar.ts';
+import { PartilharImagem } from './PartilharImagem.tsx';
 import { diaDoFicheiro, enviarFicheiro } from './partilhar.ts';
 
 /** As peladas que já acabaram, da mais recente para a mais antiga. Vem aberta a que se quer `ver` ou, se não houver, a última. */
@@ -54,16 +55,18 @@ function Pelada({ pelada, aberta, mostrar, aoApagar, aoCorrigir }: {
   const { quando, equipas, jogos } = pelada;
   const linhas = classificacao(jogos, equipas);
   const primeira = vencedor(linhas);
+  const [estaAberta, setEstaAberta] = useState(aberta);
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => { if (mostrar) ref.current!.scrollIntoView(); }, [mostrar]);
   return (
-    <details ref={ref} className="pelada" open={aberta}>
+    <details ref={ref} className="pelada" open={aberta} onToggle={(e) => setEstaAberta(e.currentTarget.open)}>
       <summary>
         <span>{dia(quando)}</span>
         {primeira === null ? <span>Empate</span> : <span className="faixa" style={corDa(primeira.equipa)}>{nomeDa(primeira.equipa)}</span>}
       </summary>
       <Classificacao jogos={jogos} equipas={equipas} terminada />
       <Copiar texto={() => textoDaPelada(pelada, diaCurto(quando), nomeDa)}>Copiar para o grupo</Copiar>
+      {estaAberta && <PartilharImagem pelada={pelada} />}
       <h2>Equipas</h2>
       {linhas.map((l) => (
         <p key={l.equipa}><i className="cor" style={corDa(l.equipa)} />{l.plantel.join(', ') || 'Não chegou a jogar'}</p>

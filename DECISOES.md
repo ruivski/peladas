@@ -140,7 +140,10 @@ Em vez do sistema tipo Elo, os níveis passam a ser os que melhor explicam as di
 - **O golo é sempre de quem o marcou, também no perfil.** Quem marca e é trocado para a equipa de fora não fica com o jogo, mas fica com o golo, como já acontecia na tabela. Alternativa: tirar-lho também da tabela, mas o golo aconteceu.
 - **Quem ganha a pelada conta-se por pessoa, e não pelo nome escrito.** "Zé" num jogo e "ze" noutro dava duas vitórias. Alternativa: acertar o nome ao corrigir, que não resolvia as peladas já guardadas.
 
-## Por decidir
+## 30 de dezembro de 2026, da app no telemóvel à app do grupo
 
-- Onde guardar os dados: serviço pronto (tipo Supabase, mais rápido) ou API própria em Java com PostgreSQL (mais trabalho).
-- Se os amigos têm conta ou só um link para ver.
+- **Supabase para guardar os dados**, com tabelas, permissões e API nossas no repositório. Alternativa: API em Java com PostgreSQL, também possível de graça (Render e Neon), mas a adormecer ao fim de 15 minutos e a obrigar a repetir em Java a validação que já existe em TypeScript. Contra: no plano grátis, o projeto fica em pausa ao fim de uma semana com pouca atividade, e não há cópias automáticas.
+- **Os amigos veem por um link, sem conta.** Só quem regista tem conta. Alternativa: conta para todos, mais um passo que o grupo não ia dar.
+- **Imagem do resultado desenhada no telemóvel, em canvas.** Funciona sem rede e sem bibliotecas. Alternativa: tirar uma imagem do ecrã com uma biblioteca, mais fácil de mudar, mas outra dependência.
+- **A imagem aparece ao lado do texto de sempre, não em vez dele.** Mostra todos os marcadores e cresce em altura se forem muitos.
+- **O texto e a imagem partem do mesmo resumo** (`src/resumo.ts`), para nunca dizerem coisas diferentes.

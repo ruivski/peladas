@@ -1,6 +1,6 @@
 # A seguir
 
-**Próximo passo (cerca de 30 minutos):** passar o .csv das respostas para o telemóvel, abri-lo em Preparar, Níveis, e fazer a primeira pelada a sério.
+**Próximo passo (cerca de 30 minutos):** passar o .csv das respostas para o telemóvel, abri-lo em Preparar, Níveis, e fazer a primeira pelada a sério. Antes, em modo de voo, registar um jogo a fingir e apagá-lo no fim. Durante a pelada, apontar onde houve hesitações e toques falhados: isso corrige-se antes de começar a base de dados.
 
 Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erros de tipos), `npm run simular` (níveis).
 
@@ -31,6 +31,8 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [x] Travão dos níveis a 1, em vez de 1,5.
 - [x] Perfil de cada jogador, a partir da tabela.
 - [x] Exemplo com jogadores inventados, em ruivski.github.io/peladas/?demo.
+- [x] Imagem do resultado para partilhar no grupo, ao lado do texto de sempre e sem níveis.
+- [ ] Testar a partilha da imagem no Chrome do iPhone.
 - [ ] Ao fim de umas 10 peladas: no perfil, com quem ganha mais.
 - [ ] Ao fim de 10 a 15 peladas, confirmar o travão e o limite de 7,5 com os resultados verdadeiros.
 - [ ] Botão para desligar o ajuste pelos resultados, só se fizer falta.
@@ -38,7 +40,6 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 ## Ideias para depois das primeiras peladas
 
 - **A app acerta?** Gráfico só para mim: diferença de golos esperada e real, com os níveis calculados, os dados à mão e 50/50 (fase 5). A decidir: recalcular a previsão com as peladas anteriores ou guardá-la, porque mudar um nível à mão muda as previsões antigas.
-- **Imagem do resultado para o grupo:** vencedor, marcadores e cores dos coletes, ao lado do texto de sempre e sem níveis.
 - **Melhores duplas:** quem ganha mais em conjunto, para o grupo todo, só com um mínimo de jogos juntos.
 
 ## Fases
@@ -47,7 +48,7 @@ Cada uma acaba com algo a funcionar.
 
 1. **Lógica separada e testada.** TypeScript e testes do Node. Passar `parse`, `balance`, `rate`, `rank`, `stats` e as regras de `finish`/`next` para funções puras. Cada regra de `REGRAS.md` tem um teste, menos as que são só de ecrã.
 2. **App igual à atual**, em cima dessa lógica, a guardar no telemóvel. Instalável e a funcionar sem rede. Online num endereço meu.
-3. **Dados a sério.** Base de dados própria, com login. Os amigos veem a tabela sem ver os níveis. Ideia a decidir: cada pessoa que regista tem a sua conta, para outro poder iniciar a pelada quando eu falto, e os restantes só consultam. Decidido: só a minha conta vê e muda os níveis; alguém novo começa em 5 até eu o acertar.
+3. **Dados a sério**, em Supabase, por esta ordem: base de dados e API com testes de permissões; login e sincronização; link para os amigos verem sem conta; outra pessoa poder registar quando eu falto. Decidido: só a minha conta vê e muda os níveis; alguém novo começa em 5 até eu o acertar.
 4. **Simulação no repositório**, reproduzível com um comando (`npm run simular`, já feito) e com os resultados numa tabela no README.
 5. **Validação com peladas reais.** O modelo adivinha melhor do que dizer sempre 50/50? E do que os níveis dados à mão? Acertar também `golosPorNivel` e `variancia` em `src/niveis.ts`.
 6. **README** com o problema, a arquitetura, os resultados e os limites. Feito, em inglês e em português.
