@@ -12,10 +12,11 @@ Mobile web app that organises futsal games between friends ("peladas" in Portugu
   <img src="docs/tabela.png" width="240" alt="Player standings">
 </p>
 
-When it ends, the result can be shared with the WhatsApp group as an image, drawn on the phone itself:
+When it ends, the result can be shared with the WhatsApp group as an image, drawn on the phone itself. Each player has a profile with their latest sessions, wins, draws, losses and goals.
 
 <p>
-  <img src="docs/imagem.png" width="320" alt="Result image with the winner, the standings and the scorers">
+  <img src="docs/imagem.png" height="480" alt="Result image with the winner, the standings and the scorers">
+  <img src="docs/perfil.png" height="480" alt="Player profile with recent form, totals and past sessions">
 </p>
 
 ## Why

@@ -12,10 +12,11 @@ App de telemóvel para organizar peladas de futsal entre amigos. Cola-se a lista
   <img src="docs/tabela.png" width="240" alt="Tabela de jogadores">
 </p>
 
-No fim, partilha-se o resultado no grupo do WhatsApp numa imagem, desenhada no próprio telemóvel:
+No fim, partilha-se o resultado no grupo do WhatsApp numa imagem, desenhada no próprio telemóvel. Cada jogador tem um perfil com as últimas peladas, vitórias, empates, derrotas e golos.
 
 <p>
-  <img src="docs/imagem.png" width="320" alt="Imagem do resultado com quem ganhou, a classificação e os marcadores">
+  <img src="docs/imagem.png" height="480" alt="Imagem do resultado com quem ganhou, a classificação e os marcadores">
+  <img src="docs/perfil.png" height="480" alt="Perfil de um jogador, com a forma recente, os totais e as peladas">
 </p>
 
 ## Porquê
