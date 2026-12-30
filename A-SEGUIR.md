@@ -32,7 +32,7 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 - [x] Perfil de cada jogador, a partir da tabela.
 - [x] Exemplo com jogadores inventados, em ruivski.github.io/peladas/?demo.
 - [x] Imagem do resultado para partilhar no grupo, ao lado do texto de sempre e sem níveis.
-- [ ] Testar a partilha da imagem no Chrome do iPhone.
+- [x] Testar a partilha da imagem no Chrome do iPhone.
 - [ ] Ao fim de umas 10 peladas: no perfil, com quem ganha mais.
 - [ ] Ao fim de 10 a 15 peladas, confirmar o travão e o limite de 7,5 com os resultados verdadeiros.
 - [ ] Botão para desligar o ajuste pelos resultados, só se fizer falta.
