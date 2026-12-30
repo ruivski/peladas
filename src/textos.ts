@@ -1,5 +1,6 @@
 import type { PeladaGuardada } from './estado.ts';
-import { classificacao, tabelaDeJogadores, vencedor, type LinhaJogador } from './tabela.ts';
+import { resumoDaPelada } from './resumo.ts';
+import type { LinhaJogador } from './tabela.ts';
 
 /** Textos para colar no grupo do WhatsApp. Aqui nunca entram níveis. */
 
@@ -11,11 +12,9 @@ export function textoDasEquipas(equipas: readonly (readonly string[])[], nomeDa:
 
 /** `dia` já vem escrito, por exemplo "28/12". */
 export function textoDaPelada(pelada: PeladaGuardada, dia: string, nomeDa: NomeDaEquipa): string {
-  const linhas = classificacao(pelada.jogos, pelada.equipas);
-  const primeira = vencedor(linhas);
-  const marcadores = tabelaDeJogadores([pelada], { coluna: 'golos', crescente: false }).filter((l) => l.golos > 0);
+  const { ganhou, linhas, marcadores } = resumoDaPelada(pelada);
   return [
-    `*Pelada de ${dia}*\n${primeira === null ? 'Empate, ninguém ganhou' : `Ganhou: *${nomeDa(primeira.equipa)}* (${primeira.plantel.join(', ')})`}`,
+    `*Pelada de ${dia}*\n${ganhou === null ? 'Empate, ninguém ganhou' : `Ganhou: *${nomeDa(ganhou.equipa)}* (${ganhou.plantel.join(', ')})`}`,
     linhas.map((l) => `${nomeDa(l.equipa)}: ${quantos(l.pontos, 'ponto', 'pontos')}, ${l.vitorias}V ${l.empates}E ${l.derrotas}D`).join('\n'),
     `*Marcadores*\n${marcadores.map((l) => `${l.nome}: ${l.golos}`).join('\n') || 'Sem golos registados'}`,
   ].join('\n\n');

@@ -26,7 +26,7 @@ TypeScript, React e Vite. O React é a única biblioteca dentro da app.
 - **`referencia/`**: a primeira versão, num só ficheiro HTML feito com o Claude. Fica para comparar, a app não a usa.
 - **Os totais não se guardam.** Tabela, níveis e vencedores calculam-se sempre a partir dos jogos, por isso corrigir ou apagar uma pelada antiga nunca deixa contas erradas.
 - **Sem rede:** um service worker escrito à mão guarda a app no telemóvel. A página nunca se recarrega sozinha para atualizar a meio de uma pelada.
-- **Testes:** 192 testes automáticos cobrem a lógica. O GitHub Actions corre-os, com a verificação de tipos e o build, em cada pull request e antes de cada publicação.
+- **Testes:** 197 testes automáticos cobrem a lógica. O GitHub Actions corre-os, com a verificação de tipos e o build, em cada pull request e antes de cada publicação.
 
 As principais decisões, com alternativas e motivos, estão em [DECISOES.md](DECISOES.md).
 
