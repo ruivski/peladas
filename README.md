@@ -12,6 +12,12 @@ Mobile web app that organises futsal games between friends ("peladas" in Portugu
   <img src="docs/tabela.png" width="240" alt="Player standings">
 </p>
 
+When it ends, the result can be shared with the WhatsApp group as an image, drawn on the phone itself:
+
+<p>
+  <img src="docs/imagem.png" width="320" alt="Result image with the winner, the standings and the scorers">
+</p>
+
 ## Why
 
 A group of friends always has the same arguments: unbalanced teams, who leaves after a draw, and who won in the end. The app follows [the group's own rules](REGRAS.md) (in Portuguese). It is made for one-handed use at the side of the pitch and works offline.
