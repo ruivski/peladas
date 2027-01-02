@@ -40,6 +40,7 @@ Comandos: `npm run dev` (abre a app), `npm test` (regras), `npm run tipos` (erro
 ## Ideias para depois das primeiras peladas
 
 - **A app acerta?** Gráfico só para mim: diferença de golos esperada e real, com os níveis calculados, os dados à mão e 50/50 (fase 5). A decidir: recalcular a previsão com as peladas anteriores ou guardá-la, porque mudar um nível à mão muda as previsões antigas.
+- **Evolução dos níveis:** ao tocar num nome em Níveis, uma linha com o nível pelada a pelada, só para mim. Calcula-se do histórico, sem guardar nada. Só a partir de umas 5 a 10 peladas, porque antes quase não mexe. Corrigir uma pelada antiga ou o nível inicial muda a linha toda.
 - **Melhores duplas:** quem ganha mais em conjunto, para o grupo todo, só com um mínimo de jogos juntos.
 
 ## Fases
